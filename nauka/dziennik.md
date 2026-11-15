@@ -15,6 +15,39 @@ Format wpisu:
 
 ---
 
+## 2026-11-15 — garaż 1:64: części jednokolorowe łączone bez kleju
+
+**Co robiłem:** po analizie, co warto drukować na Vinted, powstał testowy projekt
+garażu 1:64 z podnośnikiem (`projekty/garaz-1-64-podnosnik/`). Osiem części,
+każda w jednym kolorze, łączone na wsuw i wcisk.
+
+**Czego się nauczyłem:**
+
+1. **Rodzaj połączenia dobiera się do kierunku, w którym część chce uciec.**
+   Ścianę da się wyrwać do góry, więc dostała jaskółczy ogon, który blokuje ten
+   kierunek kształtem. Słupka nic do góry nie ciągnie, więc wystarcza czop na wcisk.
+
+2. **Pół-jaskółczy ogon rozwiązuje problem orientacji druku.** Pełny ogon jest
+   szerszy od ściany i wystawałby pod nią, więc ściana nie leżałaby płasko.
+   Z jedną stroną pionową pióro leży na stole, a skos patrzy w górę.
+
+3. **Cienki słupek z rowkami drukuje się na leżąco.** Na stojąco każdy rowek
+   byłby miejscem, gdzie warstwy rozchodzą się w osi Z.
+
+4. **Kolor można zrobić podziałem na części zamiast AMS.** Zero wymian filamentu,
+   zero wieży czyszczącej, a kolory i tak są rozdzielone ostrą krawędzią.
+
+5. **Próbka pasowań przed pełnym wydrukiem.** Kilkanaście minut druku sprawdza
+   wszystkie trzy rodzaje połączeń, zanim pójdzie na to ponad 100 g filamentu.
+
+**Co nie wyszło / do sprawdzenia:** luzy 0,20 mm (wsuw) i 0,10 mm (wcisk) są
+z literatury, nie z pomiaru na mojej A1. Nic nie jest jeszcze wydrukowane.
+
+**Następny krok:** wydrukować `probka` + jeden `wozek`, ustalić luzy, zapisać je
+w `kalibracja/`, zmierzyć auto suwmiarką i dopiero wtedy drukować całość.
+
+---
+
 ## 2026-08-29 — uchwyt na telefon: pierwszy projekt parametryczny
 
 **Co robiłem:** zaprojektowałem uchwyt na telefon na biurko (zacisk na krawędź

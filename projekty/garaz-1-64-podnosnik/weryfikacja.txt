@@ -1,0 +1,52 @@
+WERYFIKACJA MODELU  -  garaz-1-64-podnosnik (w1)
+OpenSCAD version 2021.01,  data: 2026-11-15
+======================================================================
+
+1. SZCZELNOSC BRYL  ('Simple: yes' + 'Volumes: 2' = jedna zamknieta bryla)
+   podloga      Simple: yes  Volumes: 2 
+   sciana_tyl   Simple: yes  Volumes: 2 
+   sciana_bok   Simple: yes  Volumes: 2 
+   podnosnik    Simple: yes  Volumes: 2 
+   wozek        Simple: yes  Volumes: 2 
+   szafka       Simple: yes  Volumes: 2 
+   opony        Simple: yes  Volumes: 2 
+   szyld        Simple: yes  Volumes: 2 
+   probka       Simple: yes  Volumes: 4  (3 osobne elementy = Volumes 4)
+
+2. GABARYTY W ORIENTACJI DRUKU I CZY CZESC LEZY NA STOLE (min Z = 0)
+   podloga      150.0 x  112.0 x   5.0 mm   min Z = 0.00  OK   objetosc bryly  79.8 cm3
+   sciana_tyl   145.1 x   78.6 x   5.3 mm   min Z = 0.00  OK   objetosc bryly  45.3 cm3
+   sciana_bok    78.6 x  112.0 x   4.0 mm   min Z = 0.00  OK   objetosc bryly  34.4 cm3
+   podnosnik     63.0 x   72.6 x   9.0 mm   min Z = 0.00  OK   objetosc bryly  13.5 cm3
+   wozek         22.7 x   26.5 x   3.2 mm   min Z = 0.00  OK   objetosc bryly   0.5 cm3
+   szafka        31.6 x   38.6 x  13.8 mm   min Z = 0.00  OK   objetosc bryly  13.5 cm3
+   opony         10.5 x   10.5 x  21.4 mm   min Z = 0.00  OK   objetosc bryly   1.4 cm3
+   szyld         48.0 x   11.0 x   3.2 mm   min Z = 0.00  OK   objetosc bryly   1.4 cm3
+   probka        59.0 x   45.6 x   9.0 mm   min Z = 0.00  OK   objetosc bryly   7.1 cm3
+
+3. PRZENIKANIE CZESCI W ZLOZENIU  (kazda czesc przecieta z suma pozostalych)
+   0.0000 mm3 = czesci tylko sie stykaja, nic w nic nie wchodzi
+   wozki na stopniu 0: objetosc przenikania = 0.0000 mm3
+   wozki na stopniu 1: objetosc przenikania = 0.0000 mm3
+   wozki na stopniu 2: objetosc przenikania = 0.0000 mm3
+   wozki na stopniu 3: objetosc przenikania = 0.0000 mm3
+   kontrola testu (luz_wsuw = -0.05, MUSI wyjsc > 0): objetosc przenikania = 151.5558 mm3
+
+4. ZATRZASK WOZKA  (wozek wysuwany ze slupka w strone auta, przeciecie ze slupkiem)
+   wysuniecie 0.1 mm: wolne (luz zatrzasku)
+   wysuniecie 0.5 mm: garb opiera sie o slupek, przenikanie 0.1987 mm3
+   wysuniecie 1.0 mm: garb opiera sie o slupek, przenikanie 0.7451 mm3
+   => wozek ma ok. 0.15 mm luzu, potem garb trzyma; wyjecie wymaga ugiecia widelek
+
+5. ZALOZENIA PILNOWANE PRZEZ assert() W KODZIE  (kompilacja przeszla = spelnione)
+   - sciana przykrywa rowek w podlodze
+   - pioro nie wystaje ponad grubosc sciany (sciana lezy plasko na stole)
+   - pod rowkiem zostaje min. 1.6 mm podlogi
+   - auto miesci sie miedzy stopami slupkow z zapasem 2 mm
+   - na najwyzszym stopniu dach auta nie dotyka belki
+   - lapy wozka mieszcza sie miedzy kolami
+
+CZEGO TEN RAPORT NIE SPRAWDZA
+   Geometria sie zgadza, ale luzy 0.20 / 0.10 mm to wartosci startowe, nie
+   zmierzone na A1. Czy sciana wsuwa sie z wlasciwym oporem i czy czopy trzymaja,
+   pokaze dopiero wydruk probki (czesc="probka").
