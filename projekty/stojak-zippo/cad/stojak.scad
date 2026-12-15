@@ -250,6 +250,7 @@ else if (czesc == "rozstrzel_calosc") {
     color("Ivory") for (y = kolki_bok)
         translate([szer + odstep / 2 - kolek_l / 2, y, plyta_h / 2]) rotate([0, 90, 0]) kolek();
 }
+else if (czesc == "modul")      modul("L", z_atrapami = false);   // do widoku izometrycznego na rysunku
 else if (czesc == "pusty") {
     modul("L", z_atrapami = false);
     translate([szer, 0, 0]) modul("P", z_atrapami = false);

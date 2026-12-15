@@ -71,6 +71,20 @@ openscad -D 'czesc="test"' -o stl/test.stl cad/stojak.scad
 ```
 Części: `zlozenie`, `pusty`, `rozstrzel`, `rozstrzel_calosc` (podglądy), `podstawa_L`, `podstawa_P`, `srodek`, `gora`, `kolek`, `test`.
 
+## Rysunek techniczny
+`rysunek/stojak-modul-A3.pdf` (i `.png`): rysunek złożeniowy jednego modułu (9 szt.) na A3, w skali 1:1.
+Zawiera widok z przodu, widok z góry, przekrój A-A, widok izometryczny, listę części i tabliczkę.
+Rzutowanie europejskie (metoda E), czyli widok z góry jest **pod** widokiem z przodu.
+
+Rysunek generuje skrypt, który czyta wymiary ze `stojak.scad`, więc po zmianie parametrów
+wystarczy go uruchomić ponownie:
+```bash
+python3 cad/rysunek.py
+```
+Potrzebuje `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
+
+![Rysunek](rysunek/stojak-modul-A3.png)
+
 ## Status
 `szkic`. Model gotowy, nic jeszcze nie wydrukowane.
 
