@@ -72,7 +72,8 @@ Części: `zlozenie`, `rozstrzel` (podgląd), `podstawa_L`, `podstawa_P`, `srode
 `szkic`. Model gotowy, nic jeszcze nie wydrukowane.
 
 Kolejność:
-1. Zmierzyć suwmiarką swoje Zippo (szerokość, grubość z zawiasem) i wpisać na górze pliku.
+1. ~~Zmierzyć Zippo~~: 39 × 13 × 57 mm (pomiar z dokładnością ok. 1 mm), wpisane do pliku.
+   Gniazdo ma teraz 39,6 × 13,6 mm.
 2. Wydrukować `test` i sprawdzić: czy zapalniczka wpada swobodnie i się nie kiwa, czy kołek
    wchodzi w otwór pionowy i poziomy. W razie czego poprawić `luz_gniazda` i `luz_kolka`.
 3. Dopiero potem drukować płyty.

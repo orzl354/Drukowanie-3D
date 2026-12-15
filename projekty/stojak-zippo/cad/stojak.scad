@@ -21,12 +21,12 @@ $fa = 2;
 $fs = 0.4;
 
 // ---------------------------------------------------------------------------
-//  ZAPALNICZKA - ZMIERZ SUWMIARKA SWOJA I WPISZ
-//  (wartosci nominalne Zippo classic: 1.5" x 0.5" x 2.25")
+//  ZAPALNICZKA - pomiar Tomka (2026-12-15), dokladnosc ~1 mm
+//  (nominalnie Zippo classic: 38.1 x 12.7 x 57.2)
 // ---------------------------------------------------------------------------
-zippo_szer = 38.1;   // szerokosc (front)
-zippo_grub = 12.7;   // grubosc razem z zawiasem
-zippo_wys  = 57.2;   // wysokosc zamknietej
+zippo_szer = 39.0;   // szerokosc (front)
+zippo_grub = 13.0;   // grubosc razem z zawiasem
+zippo_wys  = 57.0;   // wysokosc zamknietej
 zippo_r    = 3.0;    // promien zaokraglenia naroznikow obudowy (widok z gory)
 
 // ---------------------------------------------------------------------------
