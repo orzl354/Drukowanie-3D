@@ -14,6 +14,8 @@
 
 // "zlozenie"   - podglad calosci z atrapami zapalniczek
 // "rozstrzel"  - jeden modul rozsuniety w pionie (widac kolki i otwory)
+// "rozstrzel_calosc" - oba moduly rozsuniete, z kolkami bocznymi
+// "pusty"      - zlozony stojak bez zapalniczek
 // "podstawa_L" | "podstawa_P" | "srodek" | "gora" | "kolek" | "test"
 czesc = "zlozenie";
 
@@ -32,8 +34,12 @@ zippo_r    = 3.0;    // promien zaokraglenia naroznikow obudowy (widok z gory)
 // ---------------------------------------------------------------------------
 //  TOLERANCJE  (wartosci startowe - DO WERYFIKACJI czescia "test")
 // ---------------------------------------------------------------------------
-luz_gniazda = 0.6;   // laczny luz w gniezdzie (0.3 na strone) - ma wpadac swobodnie,
-                     // ale bez kiwania; kieszenie w XY wychodza zwykle odrobine mniejsze
+// Stojak jest na prezent i nie znam wszystkich zapalniczek z kolekcji (emblematy,
+// Armor, wypukle grawery), wiec luz jest wiekszy niz przy "pasowaniu luznym".
+// Wiekszy w Y, bo emblemat na froncie pogrubia zapalniczke, a nie poszerza.
+// Koszt: zapalniczka moze sie odrobine pochylic (1.4 mm na 18 mm glebokosci ~ 4 st.).
+luz_x = 1.0;         // laczny luz szerokosci gniazda (0.5 na strone)
+luz_y = 1.4;         // laczny luz grubosci gniazda (0.7 na strone)
 luz_kolka   = 0.2;   // otwor na kolek = kolek_d + luz_kolka (ciasno, ewentualnie klej)
 
 // ---------------------------------------------------------------------------
@@ -60,8 +66,8 @@ otwor_gl  = kolek_l / 2 + 1;   // +1 mm zapasu, zeby kolek nie oparl sie o dno
 //  WARTOSCI WYLICZANE - nie ruszaj
 // ---------------------------------------------------------------------------
 szer       = kolumny * podzialka;
-gn_x       = zippo_szer + luz_gniazda;   // wymiar gniazda X
-gn_y       = zippo_grub + luz_gniazda;   // wymiar gniazda Y
+gn_x       = zippo_szer + luz_x;   // wymiar gniazda X
+gn_y       = zippo_grub + luz_y;   // wymiar gniazda Y
 otw_d      = kolek_d + luz_kolka;
 eps        = 0.01;
 
@@ -236,6 +242,18 @@ if (czesc == "zlozenie") {
     translate([szer, 0, 0]) modul("P");
 }
 else if (czesc == "rozstrzel")  modul("L", rozsun = 45, z_atrapami = false);
+else if (czesc == "rozstrzel_calosc") {
+    odstep = 50;
+    modul("L", rozsun = 45, z_atrapami = false);
+    translate([szer + odstep, 0, 0]) modul("P", rozsun = 45, z_atrapami = false);
+    // kolki boczne miedzy podstawami
+    color("Ivory") for (y = kolki_bok)
+        translate([szer + odstep / 2 - kolek_l / 2, y, plyta_h / 2]) rotate([0, 90, 0]) kolek();
+}
+else if (czesc == "pusty") {
+    modul("L", z_atrapami = false);
+    translate([szer, 0, 0]) modul("P", z_atrapami = false);
+}
 else if (czesc == "podstawa_L") podstawa("L");
 else if (czesc == "podstawa_P") podstawa("P");
 else if (czesc == "srodek")     srodek();

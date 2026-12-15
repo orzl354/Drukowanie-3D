@@ -23,7 +23,10 @@ Cały stojak ma ok. 312 × 96 × 75 mm i nie zmieści się na stole A1 (256 mm),
 Podstawy L i P różnią się tylko stroną z otworami na boczne kołki, bo otwory mają być
 od środka, a nie na zewnętrznych bokach.
 
-![Rozstrzelony moduł](zdjecia/render-rozstrzel.png)
+![Rozstrzelony stojak](zdjecia/render-rozstrzel-calosc.png)
+
+Więcej widoków jest w `zdjecia/`: `render-rozstrzel.png`, `render-rozstrzel-od-spodu.png`,
+`render-pusty.png` i `render-bok.png`.
 
 ### Dlaczego tak
 - **Płyty zamiast jednej bryły schodków:** każda płyta to prosty płaski klocek bez zwisów, drukowany
@@ -66,17 +69,25 @@ wypełnienia realnie wyjdzie dużo mniej.
 ```bash
 openscad -D 'czesc="test"' -o stl/test.stl cad/stojak.scad
 ```
-Części: `zlozenie`, `rozstrzel` (podgląd), `podstawa_L`, `podstawa_P`, `srodek`, `gora`, `kolek`, `test`.
+Części: `zlozenie`, `pusty`, `rozstrzel`, `rozstrzel_calosc` (podglądy), `podstawa_L`, `podstawa_P`, `srodek`, `gora`, `kolek`, `test`.
 
 ## Status
 `szkic`. Model gotowy, nic jeszcze nie wydrukowane.
 
+Stojak jest **na prezent**, więc nie znam wszystkich zapalniczek z kolekcji. Mogą mieć
+emblematy, wypukłe grawery albo być w wersji Armor. Dlatego gniazdo ma większy zapas niż przy
+zwykłym pasowaniu luźnym:
+- wymiary bazowe 39 × 13 × 57 mm (pomiar jednej sztuki, z dokładnością ok. 1 mm),
+- luz 1,0 mm na szerokość i 1,4 mm na grubość, czyli gniazdo 40,0 × 14,4 mm.
+
+Więcej luzu dałem na grubość, bo emblemat pogrubia zapalniczkę, a nie poszerza.
+Koszt: zapalniczka może się pochylić o ok. 4°.
+
 Kolejność:
-1. ~~Zmierzyć Zippo~~: 39 × 13 × 57 mm (pomiar z dokładnością ok. 1 mm), wpisane do pliku.
-   Gniazdo ma teraz 39,6 × 13,6 mm.
-2. Wydrukować `test` i sprawdzić: czy zapalniczka wpada swobodnie i się nie kiwa, czy kołek
-   wchodzi w otwór pionowy i poziomy. W razie czego poprawić `luz_gniazda` i `luz_kolka`.
-3. Dopiero potem drukować płyty.
+1. Wydrukować `test` i sprawdzić, czy zapalniczka wpada swobodnie i jak bardzo się kiwa.
+   Do tego sprawdzić, czy kołek wchodzi w otwór pionowy i poziomy. W razie czego poprawić
+   `luz_x`, `luz_y` i `luz_kolka`.
+2. Dopiero potem drukować płyty.
 
 ## Wnioski
 —
