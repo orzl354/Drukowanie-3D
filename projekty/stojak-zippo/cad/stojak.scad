@@ -16,7 +16,7 @@
 // "rozstrzel"  - jeden modul rozsuniety w pionie (widac kolki i otwory)
 // "rozstrzel_calosc" - oba moduly rozsuniete, z kolkami bocznymi
 // "pusty"      - zlozony stojak bez zapalniczek
-// "podstawa_L" | "podstawa_P" | "srodek" | "gora" | "kolek" | "test"
+// "podstawa_L" | "podstawa_P" | "srodek" | "gora" | "kolek" | "test" | "test_gniazdo"
 czesc = "zlozenie";
 
 $fa = 2;
@@ -210,6 +210,26 @@ module test() {
     }
 }
 
+// TEST GNIAZDA: samo gniazdo w cienkich sciankach, najszybszy sposob, zeby sprawdzic
+// pasowanie zapalniczki. Glebokosc taka jak w stojaku, wiec widac tez, jak bardzo sie pochyla.
+// Na przedniej sciance wytloczony wymiar gniazda, zeby po kilku probach nie pomylic wydrukow.
+test_scianka = 3.0;     // 3 mm = ok. 7 perymetrow przy dyszy 0.4, sztywne i bez wypelnienia
+test_dno     = 2.0;
+module test_gniazdo() {
+    x = gn_x + 2 * test_scianka;
+    y = gn_y + 2 * test_scianka;
+    h = gniazdo_gl + test_dno;
+    napis = str(gn_x, "x", gn_y);
+    difference() {
+        plyta(x, y, h);
+        gniazdo(x / 2, y / 2, h);
+        // napis wglebiony 0.6 mm w przednia scianke (pionowa sciana drukuje tekst czysto)
+        translate([x / 2, 0.6, h / 2]) rotate([90, 0, 0])
+            linear_extrude(1) text(napis, size = 4.5, halign = "center", valign = "center",
+                                   font = "Liberation Sans:style=Bold");
+    }
+}
+
 // ATRAPA zapalniczki do podgladu
 module atrapa() {
     color("silver")
@@ -261,3 +281,4 @@ else if (czesc == "srodek")     srodek();
 else if (czesc == "gora")       gora();
 else if (czesc == "kolek")      kolek();
 else if (czesc == "test")       test();
+else if (czesc == "test_gniazdo") test_gniazdo();

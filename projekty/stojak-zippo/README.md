@@ -98,6 +98,8 @@ Więcej luzu dałem na grubość, bo emblemat pogrubia zapalniczkę, a nie posze
 Koszt: zapalniczka może się pochylić o ok. 4°.
 
 Kolejność:
+0. Najszybciej: `stl/test_gniazdo.3mf`, czyli samo gniazdo w ściankach 3 mm (46 × 20,4 × 20 mm),
+   z wymiarem gniazda wytłoczonym z przodu. Służy tylko do sprawdzenia pasowania zapalniczki.
 1. Wydrukować `test` i sprawdzić, czy zapalniczka wpada swobodnie i jak bardzo się kiwa.
    Do tego sprawdzić, czy kołek wchodzi w otwór pionowy i poziomy. W razie czego poprawić
    `luz_x`, `luz_y` i `luz_kolka`.
