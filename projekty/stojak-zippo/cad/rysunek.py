@@ -61,6 +61,7 @@ Y_TYL = 2.5 * GL
 KOLKI_PS = [((i + 0.5) * POD, Y_TYL) for i in (0, KOL - 1)]        # podstawa-środek
 KOLKI_SG = [(i * POD, Y_TYL) for i in range(1, KOL)]                # środek-góra
 KOLKI_BOK = [1.5 * GL, 2.5 * GL]                                     # moduł-moduł
+BOCZNE = False   # True = rysunek podstawy L (wersja 18 szt.), False = samodzielny stojak na 9 szt.
 
 # ---------------------------------------------------------------------------
 #  Arkusz: 1 jednostka = 1 mm na papierze
@@ -225,13 +226,13 @@ def pole(x, y, etykieta, wartosc, fs=FS):
 
 
 tekst((TB_X0 + TB_X1) / 2, 45.5, "STOJAK NA ZAPALNICZKI ZIPPO", fs=FS * 1.45, weight="bold")
-tekst((TB_X0 + TB_X1) / 2, 40.5, "MODUŁ 9 SZT. — ZŁOŻENIE", fs=FS * 1.0)
+tekst((TB_X0 + TB_X1) / 2, 40.5, "NA 9 SZT. — ZŁOŻENIE", fs=FS * 1.0)
 pole(230, 24, "Rysował", "Tomek")
-pole(290, 24, "Data", "2026-12-15")
+pole(290, 24, "Data", "2026-12-17")
 pole(340, 24, "Skala", "1:1")
 pole(375, 24, "Arkusz", "A3")
 pole(230, 10, "Materiał", "PLA / PLA Matte")
-pole(290, 10, "Nr rysunku", "D3D-SZ-01", fs=FS * 0.95)
+pole(290, 10, "Nr rysunku", "D3D-SZ-01 R1", fs=FS * 0.95)
 pole(340, 10, "Rzutowanie", "")
 pole(375, 10, "Tol. ogólne", "±0,2")
 
@@ -244,10 +245,10 @@ ax.add_patch(Circle((sx + 17, sy + 3), 1.7, fill=False, lw=CIENKA * 1.4, zorder=
 # lista części
 LC_Y0 = 52
 wiersze = [
-    ("4", "Kołek Ø6×30", "4 (+2)", "PLA / buk", "+2 szt. łączą moduły"),
+    ("4", "Kołek Ø6×30", "4", "PLA / buk", "kolek.stl lub kołek meblowy"),
     ("3", "Płyta górna", "1", "PLA", "gora.stl"),
     ("2", "Płyta środkowa", "1", "PLA", "srodek.stl"),
-    ("1", "Podstawa L / P", "1", "PLA", "podstawa_L.stl / _P.stl"),
+    ("1", "Podstawa", "1", "PLA", "podstawa_L.stl" if BOCZNE else "podstawa.stl"),
     ("Poz.", "Nazwa", "Ilość", "Materiał", "Uwagi"),
 ]
 kol_x = [230, 242, 285, 305, 330, 410]
@@ -313,7 +314,7 @@ for s in range(3):
 for (x, y) in KOLKI_PS + KOLKI_SG:
     ax.add_patch(Circle((TX + x, TY + y), OTW_D / 2, fill=False, lw=CIENKA * 1.2, ls=KRESKA, zorder=4))
 # boczne otwory łączące moduły (podstawa L, prawy bok)
-for y in KOLKI_BOK:
+for y in (KOLKI_BOK if BOCZNE else []):
     x1 = TX + SZER - OTW_GL
     linia([(TX + SZER, TY + y - OTW_D / 2), (x1, TY + y - OTW_D / 2), (x1, TY + y + OTW_D / 2),
            (TX + SZER, TY + y + OTW_D / 2)], CIENKA * 1.2, KRESKA)
@@ -360,8 +361,9 @@ def opis(xg, yg, x_polki, y_polki, s, w_prawo=True):
 r45 = GN_R * (1 - math.cos(math.radians(45)))
 opis(TX + 0.5 * POD + GN_X / 2 - r45, TY + 0.5 * GL + GN_Y / 2 - r45, TX + 0.5 * POD + GN_X / 2 + 6, pas01,
      f"9× R{fmt(GN_R)}, faza {fmt(FG)}×45°")
-opis(TX + SZER - 8, TY + KOLKI_BOK[0] - OTW_D / 2, TX + SZER - 12, pas01,
-     f"2× Ø{fmt(OTW_D)} gł. {fmt(OTW_GL)} (bok)", w_prawo=False)
+if BOCZNE:
+    opis(TX + SZER - 8, TY + KOLKI_BOK[0] - OTW_D / 2, TX + SZER - 12, pas01,
+         f"2× Ø{fmt(OTW_D)} gł. {fmt(OTW_GL)} (bok)", w_prawo=False)
 xk = KOLKI_SG[0][0]
 d45 = OTW_D / 2 * math.cos(math.radians(45))
 opis(TX + xk + d45, TY + Y_TYL - d45, TX + xk + 6, pas12, f"4× Ø{fmt(OTW_D)} gł. {fmt(OTW_GL)}")
@@ -435,9 +437,10 @@ uwagi = [
     f"    pionowe krawędzie płyt R{fmt(R_PL)}.",
     f"2. Gniazdo {fmt(GN_X)}×{fmt(GN_Y)} = Zippo {fmt(par('zippo_szer'))}×{fmt(par('zippo_grub'))}"
     f" + luz {fmt(par('luz_x'))} / {fmt(par('luz_y'))}.",
-    "3. Kołki i otwory boczne leżą w osiach gniazd.",
-    "4. Luzy sprawdzić wydrukiem test.stl.",
+    "3. Kołki leżą w osiach gniazd.",
+    "4. Gniazdo sprawdzone wydrukiem test_gniazdo (2026-12-17).",
     "5. Druk bez podpór, płyty spodem do stołu.",
+    "6. Wersja 18 szt.: podstawy L i P z kołkami bocznymi." if not BOCZNE else
     "6. Podstawa P: otwory boczne po lewej stronie.",
 ]
 for i, s in enumerate(uwagi):

@@ -1,6 +1,7 @@
 // ============================================================================
 //  STOJAK NA ZAPALNICZKI ZIPPO - schodkowy, modulowy
-//  2 moduly x 3 schodki x 3 gniazda = 18 zapalniczek
+//  Wersja glowna: 1 modul = 3 schodki x 3 gniazda = 9 zapalniczek
+//  (opcjonalnie 2 moduly obok siebie = 18 szt., podstawy L + P)
 //
 //  Kazdy modul = 3 plyty drukowane osobno i zlozone na kolki:
 //    podstawa (najglebsza)  ->  srodek  ->  gora (najplytsza)
@@ -16,7 +17,8 @@
 // "rozstrzel"  - jeden modul rozsuniety w pionie (widac kolki i otwory)
 // "rozstrzel_calosc" - oba moduly rozsuniete, z kolkami bocznymi
 // "pusty"      - zlozony stojak bez zapalniczek
-// "podstawa_L" | "podstawa_P" | "srodek" | "gora" | "kolek" | "test" | "test_gniazdo"
+// "modul9"     - stojak na 9 szt. z atrapami
+// "podstawa" (9 szt.) | "podstawa_L" | "podstawa_P" | "srodek" | "gora" | "kolek" | "test" | "test_gniazdo"
 czesc = "zlozenie";
 
 $fa = 2;
@@ -151,8 +153,9 @@ module otwor_lza(d, l) {
 // ===========================================================================
 
 // PODSTAWA: 3 schodki glebokosci, gniazda tylko na pierwszym.
-// strona = "L" (kolki po prawej, czyli do srodka) albo "P" (kolki po lewej)
-module podstawa(strona = "L") {
+// strona = "solo" - samodzielny stojak na 9 szt., bez bocznych otworow (wersja glowna)
+//          "L" / "P" - dwa moduly obok siebie (18 szt.), otwory boczne od srodka
+module podstawa(strona = "solo") {
     y0 = 0;
     difference() {
         plyta(szer, 3 * glebokosc, plyta_h);
@@ -161,7 +164,7 @@ module podstawa(strona = "L") {
         for (y = kolki_bok)
             if (strona == "L")
                 translate([szer - otwor_gl, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
-            else
+            else if (strona == "P")
                 translate([-eps, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
     }
 }
@@ -257,7 +260,8 @@ module modul(strona, rozsun = 0, z_atrapami = true) {
 // ===========================================================================
 //  WYBOR CZESCI
 // ===========================================================================
-if (czesc == "zlozenie") {
+if (czesc == "modul9")         modul("solo");
+else if (czesc == "zlozenie") {
     modul("L");
     translate([szer, 0, 0]) modul("P");
 }
@@ -270,11 +274,12 @@ else if (czesc == "rozstrzel_calosc") {
     color("Ivory") for (y = kolki_bok)
         translate([szer + odstep / 2 - kolek_l / 2, y, plyta_h / 2]) rotate([0, 90, 0]) kolek();
 }
-else if (czesc == "modul")      modul("L", z_atrapami = false);   // do widoku izometrycznego na rysunku
+else if (czesc == "modul")      modul("solo", z_atrapami = false);   // do widoku izometrycznego na rysunku
 else if (czesc == "pusty") {
     modul("L", z_atrapami = false);
     translate([szer, 0, 0]) modul("P", z_atrapami = false);
 }
+else if (czesc == "podstawa")   podstawa("solo");
 else if (czesc == "podstawa_L") podstawa("L");
 else if (czesc == "podstawa_P") podstawa("P");
 else if (czesc == "srodek")     srodek();
