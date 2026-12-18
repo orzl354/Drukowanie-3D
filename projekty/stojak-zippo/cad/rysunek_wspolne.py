@@ -62,6 +62,7 @@ GN_MAX_Y = max(GN_Y, EMB_Y)
 GN_Y0 = par("scianka_przod") + GN_MAX_Y / 2 * math.cos(KAT)      # środek dna od przodu schodka
 GN_Z0 = -(GN_GL + GN_Y / 2 * math.sin(KAT))                       # środek dna pod górą płyty
 GN_GL_MAX = GN_GL + GN_Y * math.sin(KAT)                          # najgłębszy punkt kieszeni
+OP_H, OP_SZ, OP_GR = par("oparcie_h"), par("oparcie_szer"), par("oparcie_gr")   # oparcie nad płytą
 
 
 def sciana_y(yp, z):
@@ -70,16 +71,21 @@ def sciana_y(yp, z):
     return GN_Y0 + yp * math.cos(KAT) + zp * math.sin(KAT)
 
 
-def kieszen_yz(gw=None, faza=None):
+def kieszen_yz(gw=None, faza=None, oparcie=False):
     """Obrys kieszeni w przekroju (y od przodu schodka, z od góry płyty, w dół ujemne),
-    punkty w kolejności MALEJĄCEGO y: tył (z fazą) -> dno -> przód (z fazą)."""
+    punkty w kolejności MALEJĄCEGO y: tył -> dno -> przód (z fazą).
+    oparcie=True: tył bez fazy, ściana przechodzi w oparcie wystające OP_H ponad płytę."""
     gw = GN_Y if gw is None else gw
     f = FG if faza is None else faza
     s_, c_ = math.sin(KAT), math.cos(KAT)
     tyl_dol = (GN_Y0 + gw / 2 * c_, GN_Z0 - gw / 2 * s_)
     prz_dol = (GN_Y0 - gw / 2 * c_, GN_Z0 + gw / 2 * s_)
-    return [(sciana_y(gw / 2, 0) + f, 0), (sciana_y(gw / 2, -f), -f), tyl_dol, prz_dol,
-            (sciana_y(-gw / 2, -f), -f), (sciana_y(-gw / 2, 0) - f, 0)]
+    if oparcie:
+        tyl = [(sciana_y(gw / 2 + OP_GR, 0), 0), (sciana_y(gw / 2 + OP_GR, OP_H), OP_H),
+               (sciana_y(gw / 2, OP_H), OP_H)]
+    else:
+        tyl = [(sciana_y(gw / 2, 0) + f, 0), (sciana_y(gw / 2, -f), -f)]
+    return tyl + [tyl_dol, prz_dol, (sciana_y(-gw / 2, -f), -f), (sciana_y(-gw / 2, 0) - f, 0)]
 
 
 SZER = KOL * POD

@@ -71,11 +71,18 @@ plyta_h    = 25;     // grubosc plyty = wysokosc schodka
 // Gniazda POCHYLONE do tylu (szkic Tomka 2026-12-18): zapalniczka stoi na dnie
 // prostopadlym do swojej osi i opiera sie plecami o tylna scianke, a z przodu trzyma
 // ja niska warga. Widac prawie cala zapalniczke.
-// Przy 15 st. srodek ciezkosci (28 mm nad spodem) jest 7.2 mm za srodkiem spodu, czyli
-// dalej niz tylna krawedz spodu (6.5 mm) -> zapalniczka sama dociska sie do oparcia.
-kat_pochylenia = 15;  // [st.] pochylenie zapalniczki do tylu; 0 = gniazda pionowe
+// 2026-12-19, po probce 15 st.: "trzyma, ale latwo mogla by wypasc" -> mniejszy kat
+// i wyzsze oparcie. Przy 10 st. srodek ciezkosci jest 4.9 mm za srodkiem spodu (przy 15 st.
+// bylo 7.2, czyli za tylna krawedzia spodu). Zapalniczka dalej zsuwa sie po pochylym dnie
+// do oparcia, ale dociska slabiej - dlatego oparcie wystaje ponad plyte.
+kat_pochylenia = 10;  // [st.] pochylenie zapalniczki do tylu; 0 = gniazda pionowe
 gniazdo_gl = 6;      // wysokosc przedniej wargi = ile zapalniczki chowa sie z przodu
 scianka_przod = 4;   // minimalna scianka przed gniazdem (od przedniej krawedzi schodka)
+// OPARCIE: przedluzenie tylnej scianki gniazda ponad gorna powierzchnie plyty.
+// Wezsze od zapalniczki (39 mm), wiec z przodu chowa sie za nia.
+oparcie_h    = 12;   // ile oparcie wystaje ponad plyte (mierzone pionowo)
+oparcie_szer = 30;   // szerokosc oparcia
+oparcie_gr   = 4;    // grubosc oparcia (prostopadle do jego powierzchni) - ok. 10 perymetrow
 faza_gniazda = 1.0;  // rozszerzenie wejscia gniazda - latwiej wlozyc, ladniej wyglada
 
 promien    = 2.0;    // zaokraglenie pionowych krawedzi plyt
@@ -109,6 +116,11 @@ function tyl_otworu(gw) = gn_y0 + gw / 2 * cos(kat_pochylenia)
 // Plecy zapalniczki (dosunietej do oparcia) na wysokosci gornej krawedzi NASTEPNEGO schodka:
 // tam ewentualnie dotknelaby jego przedniej sciany
 function plecy_y(zp) = gn_y0 + gn_y / 2 * cos(kat_pochylenia) + zp * sin(kat_pochylenia);
+// y sciany kieszeni (y' = yp w ukladzie zapalniczki) na wysokosci z (wzgledem gory plyty)
+function sciana_y(yp, z) = gn_y0 + yp * cos(kat_pochylenia)
+    + (z - gn_z0 + yp * sin(kat_pochylenia)) / cos(kat_pochylenia) * sin(kat_pochylenia);
+// tylna sciana oparcia u gory (najdalej do tylu)
+function oparcie_tyl(gw) = sciana_y(gw / 2 + oparcie_gr, oparcie_h);
 zp_kolizji = min(zippo_wys, (plyta_h - gn_z0 + gn_y / 2 * sin(kat_pochylenia)) / cos(kat_pochylenia));
 eps        = 0.01;
 
@@ -139,6 +151,8 @@ for (u = [uklad_A, uklad_B, uklad_9])
 assert(gn_x + 2 * 1.2 <= podzialka, "Za mala podzialka - scianka miedzy gniazdami < 1.2 mm");
 assert(gn_gl_max + 1.2 * 3 <= plyta_h, "Za glebokie gniazdo - za cienkie dno plyty");
 assert(tyl_otworu(gn_max_y) + faza_gniazda + 2 <= glebokosc, "Gniazdo nie miesci sie w glebokosci schodka");
+assert(oparcie_tyl(gn_max_y) + 1 <= glebokosc,
+       str("Oparcie nie miesci sie na schodku: tyl na y=", oparcie_tyl(gn_max_y)));
 assert(plecy_y(zp_kolizji) + 1 <= glebokosc,
        str("Pochylona zapalniczka uderza w nastepny schodek: plecy na y=", plecy_y(zp_kolizji)));
 assert(szer <= 250 && 3 * glebokosc <= 250, "Plyta nie miesci sie na stole A1");
@@ -183,15 +197,39 @@ module kieszen_w_plycie(cx, cy, h, emb = false) {
 // Gniazdo = pochylona kieszen + faza na wejsciu (lejek: obrys otworu poszerzony o faze)
 module gniazdo(cx, cy, h, emb = false) {
     kieszen_w_plycie(cx, cy, h, emb);
+    // faza na wejsciu, ale nie w miejscu oparcia (tam sciana przechodzi gladko w oparcie)
+    difference() {
     hull() {
-        intersection() {
-            kieszen_w_plycie(cx, cy, h, emb);
-            translate([cx - 100, cy - 100, h - faza_gniazda]) cube([200, 200, eps]);
-        }
+        // dol lejka: przekroj kieszeni na glebokosci fazy, cofniety o 0.02 mm do srodka,
+        // zeby sciany lejka nie pokrywaly sie ze scianami kieszeni (szczelna siatka)
+        translate([0, 0, h - faza_gniazda]) linear_extrude(eps)
+            offset(delta = -0.02) projection(cut = true)
+                translate([0, 0, -(h - faza_gniazda)]) kieszen_w_plycie(cx, cy, h, emb);
         translate([0, 0, h]) linear_extrude(eps)
             offset(r = faza_gniazda) projection(cut = true)
                 translate([0, 0, -h]) kieszen_w_plycie(cx, cy, h, emb);
     }
+    oparcie(cx, cy, h, emb, zapas = 0.01);
+    }
+}
+
+// Oparcie za gniazdem: plyta w ukladzie zapalniczki tuz za tylna sciana kieszeni,
+// przycieta poziomo na wysokosci oparcia. Dokleja sie je do plyty PRZED wycieciem gniazda,
+// z zakladem 0.3 mm w strone kieszeni - kieszen sama je przycina, wiec sciana gniazda
+// i oparcie tworza jedna plaszczyzne, a siatka jest szczelna (bez stykajacych sie scian).
+module oparcie(cx, cy, h, emb = false, zapas = 0) {
+    gw = emb ? gn_emb_y : gn_y;
+    intersection() {
+        translate([cx, cy, h + gn_z0]) rotate([-kat_pochylenia, 0, 0])
+            translate([-oparcie_szer / 2 - zapas, gw / 2 - 0.3, 0])
+                cube([oparcie_szer + 2 * zapas, oparcie_gr + 0.3 + zapas, 3 * plyta_h]);
+        translate([cx - 100, cy - 100, h - faza_gniazda - eps]) cube([200, 200, oparcie_h + faza_gniazda + eps]);
+    }
+}
+
+module rzad_oparc(s, y0, h, n = kolumny, emb = false) {
+    for (i = [0 : n - 1])
+        oparcie(gniazdo_x(i, n), s * glebokosc + gn_y0 - y0, h, emb);
 }
 
 // rzad gniazd na schodku o numerze s (0 = przod), plyta zaczyna sie na y0
@@ -230,7 +268,7 @@ module otwor_lza(d, l) {
 module podstawa(n = 3, otw_l = false, otw_p = false) {
     y0 = 0;
     difference() {
-        plyta(szer, 3 * glebokosc, plyta_h);
+        union() { plyta(szer, 3 * glebokosc, plyta_h); rzad_oparc(0, y0, plyta_h, n); }
         rzad_gniazd(0, y0, plyta_h, n);
         for (p = kolki_ps) otwor_pion(p, y0, plyta_h, true);
         for (y = kolki_bok) {
@@ -244,7 +282,7 @@ module podstawa(n = 3, otw_l = false, otw_p = false) {
 module srodek(n = 3) {
     y0 = glebokosc;
     difference() {
-        plyta(szer, 2 * glebokosc, plyta_h);
+        union() { plyta(szer, 2 * glebokosc, plyta_h); rzad_oparc(1, y0, plyta_h, n); }
         rzad_gniazd(1, y0, plyta_h, n);
         for (p = kolki_ps) otwor_pion(p, y0, plyta_h, false);
         for (p = kolki_sg) otwor_pion(p, y0, plyta_h, true);
@@ -255,7 +293,7 @@ module srodek(n = 3) {
 module gora(n = 3, emb = false) {
     y0 = 2 * glebokosc;
     difference() {
-        plyta(szer, glebokosc, plyta_h);
+        union() { plyta(szer, glebokosc, plyta_h); rzad_oparc(2, y0, plyta_h, n, emb); }
         rzad_gniazd(2, y0, plyta_h, n, emb);
         for (p = kolki_sg) otwor_pion(p, y0, plyta_h, false);
     }
@@ -275,9 +313,9 @@ module kolek() {
 module test() {
     h = max(gn_gl_max + 4, otwor_gl + 4);
     x = gn_x + 2 * 8 + 14;
-    y = tyl_otworu(gn_max_y) + faza_gniazda + 4;
+    y = max(tyl_otworu(gn_max_y) + faza_gniazda, oparcie_tyl(gn_max_y)) + 4;
     difference() {
-        plyta(x, y, h);
+        union() { plyta(x, y, h); oparcie(8 + gn_x / 2, gn_y0, h); }
         gniazdo(8 + gn_x / 2, gn_y0, h);
         translate([x - 7, y / 2, h - otwor_gl]) cylinder(d = otw_d, h = otwor_gl + 1);
         translate([x - otwor_gl, y / 2, h / 2 - 3]) otwor_lza(otw_d, otwor_gl + 1);
@@ -291,11 +329,11 @@ test_scianka = 3.0;     // 3 mm = ok. 7 perymetrow przy dyszy 0.4, sztywne i bez
 test_dno     = 2.0;
 module test_gniazdo(emb = false) {
     x = (emb ? gn_emb_x : gn_x) + 2 * test_scianka;
-    y = tyl_otworu(gn_max_y) + faza_gniazda + test_scianka;
+    y = max(tyl_otworu(gn_max_y) + faza_gniazda, oparcie_tyl(gn_max_y)) + test_scianka;
     h = gn_gl_max + test_dno + 1;
     napis = emb ? str("E", gn_emb_y, " ", kat_pochylenia, "st") : str(gn_x, "x", gn_y, " ", kat_pochylenia, "st");
     difference() {
-        plyta(x, y, h);
+        union() { plyta(x, y, h); oparcie(x / 2, gn_y0, h, emb); }
         gniazdo(x / 2, gn_y0, h, emb);
         // napis wglebiony 0.6 mm w przednia scianke (pionowa sciana drukuje tekst czysto)
         translate([x / 2, 0.6, h / 2]) rotate([90, 0, 0])

@@ -53,22 +53,32 @@ Każdy moduł to **3 płyty** drukowane osobno (podstawa, środek i góra) poł�
   się poszarpany. Czubek łzy ma 45°, więc drukuje się czysto bez podpór.
 - **Faza na dole płyt:** kompensuje „stopę słonia”, czyli rozlaną pierwszą warstwę, więc płyty
   przylegają do siebie bez szpary. Faza u góry daje ładny rowek na łączeniu.
-- **Schodek 25 mm wysokości / 32 mm głębokości.** Przy pochyleniu 15° plecy przedniej zapalniczki
-  mijają przód następnego schodka o ok. 3,7 mm. Model pilnuje tego asercją: 20° już jej nie przejdzie,
+- **Schodek 25 mm wysokości / 32 mm głębokości.** Przy pochyleniu 10° plecy przedniej zapalniczki
+  mijają przód następnego schodka o ok. 6,8 mm, a tył oparcia o ok. 5 mm. Model pilnuje obu rzeczy
+  asercjami: 20° już nie przejdzie,
   więc większy kąt wymaga głębszych schodków.
 
-### Gniazdo pochylone
-Zapalniczki są **pochylone o 15° do tyłu**, żeby było widać prawie całą (szkic z 2026-12-18):
+### Gniazdo pochylone z oparciem
+Zapalniczki są **pochylone o 10° do tyłu**, żeby było widać prawie całą (szkic z 2026-12-18):
 - **dno jest prostopadłe do osi zapalniczki**, więc stoi na całym spodzie,
-- **oparciem jest tylna ścianka gniazda** (pochylona tak jak zapalniczka),
+- **oparciem jest tylna ścianka gniazda przedłużona 12 mm ponad płytę** (szer. 30, gr. 4).
+  Oparcie jest węższe od zapalniczki (39 mm), więc z przodu chowa się za nią,
 - **z przodu trzyma ją warga 6 mm**, i tylko tyle zapalniczki się chowa (wcześniej 18 mm).
 
-Dlaczego się nie przewróci: przy 15° środek ciężkości (ok. 28 mm nad spodem) jest 7,2 mm za środkiem
-spodu, czyli dalej niż tylna krawędź spodu (6,5 mm). Zapalniczka sama dociska się do oparcia, a luz
-zostaje z przodu. Przednia ściana gniazda ma zwis 15°, a dno jest pochyłe, więc wszystko drukuje się
-bez podpór (granica to ok. 45°).
+Najpierw było 15° bez oparcia ponad płytę. Próbka trzymała, ale zapalniczka „łatwo mogłaby wypaść”,
+więc kąt zmniejszyłem do 10°, a oparcie podniosłem.
 
-![Pochylone gniazdo w przekroju](zdjecia/render-gniazdo-pochylone.png)
+Fizyka: przy 15° środek ciężkości (ok. 28 mm nad spodem) był 7,2 mm za środkiem spodu, czyli za tylną
+krawędzią spodu (6,5 mm), więc zapalniczka sama „kładła się” na oparcie. Przy 10° jest to 4,9 mm:
+zapalniczka już się nie kładzie, ale dalej zsuwa się po pochyłym dnie do oparcia, tylko dociska słabiej.
+Dlatego wyższe oparcie, które trzyma ją na dłuższym odcinku.
+
+Druk bez podpór: przednia ściana gniazda ma zwis 10°, dno jest pochyłe, a oparcie pochyla się do tyłu
+o 10° (granica to ok. 45°). Oparcie dokleja się do płyty przed wycięciem gniazda, z zakładem, który
+kieszeń sama przycina. Ściana i oparcie tworzą wtedy jedną płaszczyznę, a siatka jest szczelna
+(każdy STL sprawdzony: każda krawędź ma dokładnie 2 ściany).
+
+![Pochylone gniazdo z oparciem w przekroju](zdjecia/render-gniazdo-pochylone.png)
 
 ![Stojak z boku](zdjecia/render-bok.png)
 
@@ -141,9 +151,9 @@ python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R2**: cały stojak na 18 szt., A3, skala 1:2.
+`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R3**: cały stojak na 18 szt., A3, skala 1:2.
 Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z (2:1) z przekrojem pochylonego
-gniazda (warga 6, kąt 15°, szerokość 14,4), widok izometryczny i listę 7 pozycji.
+gniazda (warga 6, kąt 10°, szerokość 14,4, oparcie 12 nad płytą), widok izometryczny i listę 7 pozycji.
 
 Arkusz wersji 9 szt. (D3D-SZ-01) usunąłem przy przejściu na pochylone gniazda, bo pokazywał
 pionowe. Model wersji 9 szt. dalej działa (`modul9`, `stojak-9szt-komplet.3mf`).
@@ -165,14 +175,17 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 
 - [x] Wymiary zapalniczki: 39 × 13 × 57 mm.
 - [x] Próbka `test_gniazdo` (gniazdo 40 × 14,4, pionowa): **pasuje**.
-- [x] Gniazda pochylone 15° z wargą 6 mm (szkic 2026-12-18).
-- [ ] Nowa próbka `test_gniazdo` (pochylona): czy zapalniczka ładnie się opiera i nie wypada.
+- [x] Gniazda pochylone 15° z wargą 6 mm (szkic 2026-12-18): próbka trzyma, ale za luźno.
+- [x] Zmiana na 10° + oparcie 12 mm ponad płytę.
+- [ ] Próbka `test_gniazdo` (10°, z oparciem): czy zapalniczka pewnie stoi.
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk płyt i kołków, sprawdzenie, czy kołki dobrze siedzą w otworach (`luz_kolka = 0,2`).
-- [x] Rysunek techniczny układu 18 szt. (D3D-SZ-02 R2, gniazda pochylone).
+- [x] Rysunek techniczny układu 18 szt. (D3D-SZ-02 R3, gniazda 10° z oparciem).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
 - **2026-12-17, test gniazda 40 × 14,4 mm:** zapalniczka (39 × 13) siedzi z minimalnym luzem
   i nie wypada. Wymiary gniazda zostają bez zmian. Pasowanie kołków jeszcze nie sprawdzone.
+- **2026-12-19, próbka gniazda pochylonego 15° (warga 6, bez oparcia nad płytą):** zapalniczka
+  się trzyma, ale można ją łatwo wytrącić. Zmiana: 10° i oparcie 12 mm ponad płytę.
