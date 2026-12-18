@@ -1,6 +1,6 @@
 """
 Wspólne narzędzia do rysunków technicznych stojaka (arkusz A3, rzutowanie europejskie).
-Używają go: rysunek_9szt.py i rysunek_18szt.py.
+Używa go rysunek_18szt.py (kolejne arkusze mogą korzystać z tych samych narzędzi).
 
 Parametry są czytane ze stojak.scad, więc rysunki zawsze zgadzają się z modelem.
 Na arkuszu 1 jednostka = 1 mm papieru. Przy skali innej niż 1:1 ustaw SKALA
@@ -52,6 +52,35 @@ OTW_D = KD + par("luz_kolka")
 OTW_GL = KL / 2 + 1
 R_PL = par("promien")
 F_PL = par("faza")
+
+# Pochylone gniazdo (jak w stojak.scad): kąt, warga, położenie dna względem schodka
+KAT = math.radians(par("kat_pochylenia"))
+EMB_X = max(GN_X, par("emblemat_szer") + par("luz_emblemat"))
+EMB_Y = max(GN_Y, par("emblemat_grub") + par("luz_emblemat"))
+EMB_Z = par("emblemat_od_dolu")
+GN_MAX_Y = max(GN_Y, EMB_Y)
+GN_Y0 = par("scianka_przod") + GN_MAX_Y / 2 * math.cos(KAT)      # środek dna od przodu schodka
+GN_Z0 = -(GN_GL + GN_Y / 2 * math.sin(KAT))                       # środek dna pod górą płyty
+GN_GL_MAX = GN_GL + GN_Y * math.sin(KAT)                          # najgłębszy punkt kieszeni
+
+
+def sciana_y(yp, z):
+    """y ściany kieszeni (y' = yp w układzie zapalniczki) na wysokości z (względem góry płyty)."""
+    zp = (z - GN_Z0 + yp * math.sin(KAT)) / math.cos(KAT)
+    return GN_Y0 + yp * math.cos(KAT) + zp * math.sin(KAT)
+
+
+def kieszen_yz(gw=None, faza=None):
+    """Obrys kieszeni w przekroju (y od przodu schodka, z od góry płyty, w dół ujemne),
+    punkty w kolejności MALEJĄCEGO y: tył (z fazą) -> dno -> przód (z fazą)."""
+    gw = GN_Y if gw is None else gw
+    f = FG if faza is None else faza
+    s_, c_ = math.sin(KAT), math.cos(KAT)
+    tyl_dol = (GN_Y0 + gw / 2 * c_, GN_Z0 - gw / 2 * s_)
+    prz_dol = (GN_Y0 - gw / 2 * c_, GN_Z0 + gw / 2 * s_)
+    return [(sciana_y(gw / 2, 0) + f, 0), (sciana_y(gw / 2, -f), -f), tyl_dol, prz_dol,
+            (sciana_y(-gw / 2, -f), -f), (sciana_y(-gw / 2, 0) - f, 0)]
+
 
 SZER = KOL * POD
 Y_TYL = 2.5 * GL

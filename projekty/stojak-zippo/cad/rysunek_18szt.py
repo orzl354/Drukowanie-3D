@@ -15,10 +15,7 @@ S = 0.5                       # skala 1:2 - mnożnik model -> papier
 W.ustaw_skale(S)
 
 UA, UB = uklad("uklad_A"), uklad("uklad_B")
-# gniazdo schodkowe na zapalniczkę z wypukłym wzorem (górny schodek modułów A)
-EMB_X = max(GN_X, par("emblemat_szer") + par("luz_emblemat"))
-EMB_Y = max(GN_Y, par("emblemat_grub") + par("luz_emblemat"))
-EMB_Z = par("emblemat_od_dolu")
+
 MODULY = [  # (układ gniazd [przód, środek, tył], otwór boczny z lewej, z prawej)
     (UA, False, True),
     (UB, True, True),
@@ -29,7 +26,7 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R1", "2026-12-18", [
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R2", "2026-12-18", [
     ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
     ("2", "Podstawa środkowa", "1", "PLA", "podstawa_srodkowa.stl"),
     ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
@@ -68,8 +65,10 @@ for m, (u, _, _) in enumerate(MODULY):
         for i in range(u[s]):
             cx = ox + gniazdo_x(i, u[s])
             x1, x2 = fx(cx - GN_X / 2), fx(cx + GN_X / 2)
-            linia([(x1, fz(zt)), (x1, fz(zt - GN_GL)), (x2, fz(zt - GN_GL)), (x2, fz(zt))], CIENKA * 1.1, KRESKA)
-            os_pionowa(fx(cx), fz(zt - GN_GL) - 1.5, fz(zt) + 2)
+            linia([(x1, fz(zt)), (x1, fz(zt - GN_GL_MAX)), (x2, fz(zt - GN_GL_MAX)), (x2, fz(zt))],
+                  CIENKA * 1.1, KRESKA)
+            linia([(x1, fz(zt - GN_GL)), (x2, fz(zt - GN_GL))], CIENKA * 1.1, KRESKA)
+            os_pionowa(fx(cx), fz(zt - GN_GL_MAX) - 1.5, fz(zt) + 2)
 
 wym_poz(fx(0), fx(WT), fz(3 * H), fz(3 * H) + 15)
 for m in range(NM):
@@ -77,9 +76,6 @@ for m in range(NM):
 wym_pion(fz(0), fz(3 * H), fx(0), fx(0) - 13)
 for s in range(3):
     wym_pion(fz(s * H), fz((s + 1) * H), fx(0), fx(0) - 6)
-# głębokość gniazda: skrajne prawe gniazdo przedniego rzędu (krawędź niewidoczna)
-xp = 2 * SZER + gniazdo_x(UA[0] - 1, UA[0]) + GN_X / 2
-wym_pion(fz(H - GN_GL), fz(H), fx(xp), fx(WT) + 6)
 pozycja(fx(WT) + 16, fz(0) - 6, 3, fx(WT - 12), fz(4))
 
 # ---------------------------------------------------------------------------
@@ -91,16 +87,20 @@ for m, (u, otw_l, otw_p) in enumerate(MODULY):
     for s in (1, 2):
         linia([(tx(ox), ty(s * GL)), (tx(ox + SZER), ty(s * GL))])
     for s in range(3):
-        cy = (s + 0.5) * GL
         for i in range(u[s]):
             cx = ox + gniazdo_x(i, u[s])
-            linia(zaokr_prost(tx(cx - GN_X / 2), ty(cy - GN_Y / 2), GN_X * S, GN_Y * S, GN_R * S))
-            if s == 2 and u is UA:      # gniazdo schodkowe: widać też szerszą górną część
-                linia(zaokr_prost(tx(cx - EMB_X / 2), ty(cy - EMB_Y / 2), EMB_X * S, EMB_Y * S, GN_R * S))
-                tekst(tx(cx - EMB_X / 2) + 2, ty(cy - EMB_Y / 2) - 1.9, "E", fs=FS_MALE * 1.1,
-                      ha="center", weight="bold")
-            os_pozioma(tx(cx - GN_X / 2) - 2, tx(cx + GN_X / 2) + 2, ty(cy))
-            os_pionowa(tx(cx), ty(cy - GN_Y / 2) - 2, ty(cy + GN_Y / 2) + 2)
+            emb = s == 2 and u is UA          # gniazdo schodkowe E
+            gw, gx = (EMB_Y, EMB_X) if emb else (GN_Y, GN_X)
+            y_prz, y_tyl = s * GL + sciana_y(-gw / 2, 0), s * GL + sciana_y(gw / 2, 0)
+            linia(zaokr_prost(tx(cx - gx / 2), ty(y_prz), gx * S, (y_tyl - y_prz) * S, GN_R * S))
+            # tylna krawędź dna - widoczna, bo oparcie pochyla się do tyłu
+            y_dno = s * GL + GN_Y0 + GN_Y / 2 * math.cos(KAT)
+            linia([(tx(cx - GN_X / 2 + GN_R), ty(y_dno)), (tx(cx + GN_X / 2 - GN_R), ty(y_dno))], CIENKA * 1.2)
+            if emb:
+                tekst(tx(cx - gx / 2) + 2, ty(y_prz) - 1.9, "E", fs=FS_MALE * 1.1, ha="center", weight="bold")
+            yc = (y_prz + y_tyl) / 2
+            os_pozioma(tx(cx - gx / 2) - 2, tx(cx + gx / 2) + 2, ty(yc))
+            os_pionowa(tx(cx), ty(y_prz) - 2, ty(y_tyl) + 2)
     # otwory na kołki pionowe (pod płytami - kreskowe)
     for (x, y) in KOLKI_PS + KOLKI_SG:
         ax.add_patch(Circle((tx(ox + x), ty(y)), OTW_D / 2 * S, fill=False, lw=CIENKA * 1.1, ls=KRESKA, zorder=4))
@@ -127,7 +127,6 @@ for xp_, lit in ((XA, "A"), (XB, "B")):
 wym_pion(ty(0), ty(D), tx(0), tx(0) - 13)
 for s in range(3):
     wym_pion(ty(s * GL), ty((s + 1) * GL), tx(0), tx(0) - 6)
-wym_pion(ty(0), ty(0.5 * GL), tx(WT), tx(WT) + 6)
 # osie gniazd w module (prawy moduł; pozostałe tak samo): łańcuch co pół podziałki
 osie = sorted({gniazdo_x(i, n) for n in set(UA + UB) for i in range(n)})
 punkty = [0] + osie
@@ -136,10 +135,6 @@ y_lan = ty(D) + 12
 for a, b in zip(punkty, punkty[1:]):
     wym_poz(tx(ox + a), tx(ox + b), ty(D), y_lan)
 
-# szczegół Z: gniazdo w przednim rzędzie modułu lewego
-zx, zy, zr = tx(gniazdo_x(1, UA[0])), ty(0.5 * GL), 13
-ax.add_patch(Circle((zx, zy), zr, fill=False, lw=CIENKA, zorder=5))
-tekst(zx + zr + 1.5, zy + 6, "Z", fs=FS * 1.2, ha="left", weight="bold")
 
 
 def opis(xg, yg, x_polki, y_polki, s, w_prawo=True):
@@ -158,20 +153,62 @@ opis(tx(KOLKI_SG[0][0]) + k45, ty(KOLKI_SG[0][1]) + k45, tx(KOLKI_SG[0][0]) + 8,
      f"otwory na kołki Ø{fmt(OTW_D)} gł. {fmt(OTW_GL)}")
 
 # ---------------------------------------------------------------------------
-#  SZCZEGÓŁ Z (1:1)
+#  SZCZEGÓŁ Z (2:1): przekrój pochylonego gniazda (z przekroju A-A, przód po PRAWEJ)
 # ---------------------------------------------------------------------------
-ZX, ZY = 324, 178             # środek gniazda na arkuszu
+ZS = 2.0                      # skala szczegółu
+ZX, ZY = 334, 184             # środek koła szczegółu
 ax.add_patch(Circle((ZX, ZY), 31, fill=False, lw=CIENKA, zorder=5))
-linia(zaokr_prost(ZX - GN_X / 2, ZY - GN_Y / 2, GN_X, GN_Y, GN_R))
-linia(zaokr_prost(ZX - GN_X / 2 - FG, ZY - GN_Y / 2 - FG, GN_X + 2 * FG, GN_Y + 2 * FG, GN_R + FG), CIENKA * 1.4)
-os_pozioma(ZX - GN_X / 2 - 1.5, ZX + GN_X / 2 + 4, ZY)
-os_pionowa(ZX, ZY - GN_Y / 2 - 4, ZY + GN_Y / 2 + 4)
-wym_poz(ZX - GN_X / 2, ZX + GN_X / 2, ZY - GN_Y / 2, ZY - GN_Y / 2 - 9, s=fmt(GN_X))
-wym_pion(ZY - GN_Y / 2, ZY + GN_Y / 2, ZX - GN_X / 2, ZX - GN_X / 2 - 5, s=fmt(GN_Y))
-rr = GN_R * (1 - math.cos(math.radians(45)))
-opis(ZX + GN_X / 2 - rr, ZY + GN_Y / 2 - rr, ZX + GN_X / 2 + 6, ZY + GN_Y / 2 + 9,
-     f"R{fmt(GN_R)}, faza {fmt(FG)}×45°, gł. {fmt(GN_GL)}")
-tekst(ZX, ZY + 37, "Z (1:1)", fs=FS * 1.15, weight="bold")
+O = (ZX + 22, ZY + 6)         # punkt: przód schodka (y=0), góra płyty (z=0)
+sk, ck = math.sin(KAT), math.cos(KAT)
+
+
+def Zp(y, z):
+    return (O[0] - y * ZS, O[1] + z * ZS)
+
+
+def Zl(yp, zp):               # punkt w układzie zapalniczki (y' w poprzek, z' wzdłuż) -> arkusz
+    return Zp(GN_Y0 + yp * ck + zp * sk, GN_Z0 - yp * sk + zp * ck)
+
+
+ZD, YT = 12.5, 23.5           # pokazana (urwana) część płyty: w głąb i do tyłu
+kie = kieszen_yz()
+pl = [Zp(YT, 0)] + [Zp(y, z) for y, z in kie] + [Zp(0, 0), Zp(0, -ZD), Zp(YT, -ZD)]
+kreskuj(pl, 45, 2.2)
+linia([Zp(YT, 0)] + [Zp(y, z) for y, z in kie] + [Zp(0, 0), Zp(0, -ZD)])
+# linie urwania (cienkie, falowane)
+linia([Zp(k * YT / 40, -ZD + 0.5 * math.sin(k / 40 * 3 * math.pi)) for k in range(41)], CIENKA)
+linia([Zp(YT + 0.5 * math.sin(k / 30 * 2 * math.pi), -ZD * (1 - k / 30)) for k in range(31)], CIENKA)
+# zarys zapalniczki dosuniętej do oparcia (linia dwupunktowa, cienka)
+yb_ = GN_Y / 2
+zgr = par("zippo_grub")
+linia([Zl(yb_ - zgr, 15), Zl(yb_ - zgr, 0), Zl(yb_, 0), Zl(yb_, 15)], CIENKA,
+      (0, (8 * MM, 1.2 * MM, 1 * MM, 1.2 * MM, 1 * MM, 1.2 * MM)))
+linia([Zl(0, -1.5), Zl(0, 14)], CIENKA, OSIOWA)              # oś gniazda
+# warga 6: od góry płyty do przedniego dolnego rogu kieszeni
+yfb, zfb = kie[3]
+wym_pion(Zp(0, zfb)[1], Zp(0, 0)[1], Zp(yfb, 0)[0], Zp(0, 0)[0] + 6, s=fmt(-zfb), x_obj2=Zp(0, 0)[0])
+# ścianka przed gniazdem (do przedniego dolnego rogu)
+wym_poz(Zp(yfb, 0)[0], Zp(0, 0)[0], Zp(yfb, zfb)[1], Zp(0, 0)[1] + 7, s=fmt(yfb), y_obj2=Zp(0, 0)[1])
+# szerokość 14,4 prostopadle do osi: wymiar wewnątrz gniazda, równoległy do dna
+d_ = 5.0                                                     # odsunięcie od dna wzdłuż osi
+q1, q2 = Zl(-GN_Y / 2, d_), Zl(GN_Y / 2, d_)
+ux, uy = (q2[0] - q1[0]), (q2[1] - q1[1])
+L_ = math.hypot(ux, uy); ux, uy = ux / L_, uy / L_
+linia([q1, q2], CIENKA)
+grot(q1[0], q1[1], (-ux, -uy)); grot(q2[0], q2[1], (ux, uy))
+srod = Zl(0, d_ + 2.2)
+ax.text(srod[0], srod[1], fmt(GN_Y), fontsize=FS * 0.95, ha="center", va="center",
+        rotation=math.degrees(math.atan2(uy, ux)) + 180, zorder=7)
+# kąt pochylenia: od pionu do oparcia, w tylnym dolnym rogu
+tb = Zl(yb_, 0)
+R_ = 17
+linia([tb, (tb[0], tb[1] + R_ + 5)], CIENKA)
+th = [math.pi / 2 + KAT * t / 16 for t in range(17)]
+linia([(tb[0] + R_ * math.cos(t), tb[1] + R_ * math.sin(t)) for t in th], CIENKA)
+tm = math.pi / 2 + KAT / 2
+tekst(tb[0] - 6.5, tb[1] + R_ + 7.5, f"{fmt(par('kat_pochylenia'))}°", fs=FS * 0.95)
+tekst(ZX, ZY - 35, f"gniazdo {fmt(GN_X)} × {fmt(GN_Y)}, R{fmt(GN_R)}, faza {fmt(FG)}×45°", fs=FS_MALE * 1.05)
+tekst(ZX, ZY + 35, "Z (2:1)", fs=FS * 1.15, weight="bold")
 
 # ---------------------------------------------------------------------------
 #  PRZEKROJE (płaszczyzna x = const, patrzymy w stronę +X, przód stojaka po PRAWEJ)
@@ -196,23 +233,27 @@ def przekroj(SX, x_glob, etykieta, poz):
     plyty = []
     for s in range(3):                       # płyta s: y od s*GL do D, z od s*H do (s+1)*H
         y0, zb, zt = s * GL, s * H, (s + 1) * H
-        gora_w = []                          # wcięcia od góry: (yc, szer, głęb, faza)
+        gora_w = []                          # wcięcia od góry: (y do sortowania, punkty (y, z) malejąco w y)
         dol_w = []                           # wcięcia od dołu: (yc, szer, głęb)
+
+        def otwor(yc):
+            w, d = OTW_D, OTW_GL
+            return (yc, [(yc + w / 2, zt), (yc + w / 2, zt - d), (yc - w / 2, zt - d), (yc - w / 2, zt)])
+
         for i in range(u[s]):
             if trafia(gniazdo_x(i, u[s]), GN_X):
-                gora_w.append(((s + 0.5) * GL, GN_Y, GN_GL, FG))
+                gora_w.append((s * GL + GN_Y0, [(s * GL + y, zt + z) for y, z in kieszen_yz()]))
         if s == 0 and kolek_ps:
-            gora_w.append((Y_TYL, OTW_D, OTW_GL, 0))
+            gora_w.append(otwor(Y_TYL))
         if s == 1 and kolek_ps:
             dol_w.append((Y_TYL, OTW_D, OTW_GL))
         if s == 1 and kolek_sg:
-            gora_w.append((Y_TYL, OTW_D, OTW_GL, 0))
+            gora_w.append(otwor(Y_TYL))
         if s == 2 and kolek_sg:
             dol_w.append((Y_TYL, OTW_D, OTW_GL))
         pts = [P(D, zb), P(D, zt)]
-        for yc, w, d, f in sorted(gora_w, reverse=True):
-            pts += [P(yc + w / 2 + f, zt), P(yc + w / 2, zt - f), P(yc + w / 2, zt - d),
-                    P(yc - w / 2, zt - d), P(yc - w / 2, zt - f), P(yc - w / 2 - f, zt)]
+        for _, pkt in sorted(gora_w, key=lambda t: -t[0]):
+            pts += [P(y, z) for y, z in pkt]
         pts += [P(y0, zt), P(y0, zb)]
         for yc, w, d in sorted(dol_w):
             pts += [P(yc - w / 2, zb), P(yc - w / 2, zb + d), P(yc + w / 2, zb + d), P(yc + w / 2, zb)]
@@ -230,8 +271,15 @@ def przekroj(SX, x_glob, etykieta, poz):
             pozycja(SX - 9, SY + (zg + 14) * S, 7, P(Y_TYL, 0)[0], SY + (zg + 4) * S)
     for s in range(3):
         for i in range(u[s]):
-            if trafia(gniazdo_x(i, u[s]), GN_X):
-                os_pionowa(P((s + 0.5) * GL, 0)[0], SY + ((s + 1) * H - GN_GL) * S - 2, SY + (s + 1) * H * S + 3)
+            if trafia(gniazdo_x(i, u[s]), GN_X):       # oś pochylonego gniazda
+                zt = (s + 1) * H
+                a1 = P(s * GL + GN_Y0 - 1.5 * math.sin(KAT), zt + GN_Z0 - 1.5 * math.cos(KAT))
+                a2 = P(s * GL + GN_Y0 + 13 * math.sin(KAT), zt + GN_Z0 + 13 * math.cos(KAT))
+                linia([a1, a2], CIENKA, OSIOWA)
+                if etykieta == "A" and s == 0:          # oznaczenie szczegółu Z
+                    zc = P(GN_Y0, H - 5)
+                    ax.add_patch(Circle(zc, 9, fill=False, lw=CIENKA, zorder=5))
+                    tekst(zc[0] - 2, zc[1] - 12, "Z", fs=FS * 1.1, weight="bold")
     # numery pozycji płyt, po prawej
     xb = P(0, 0)[0] + 9
     for s, nr in enumerate(poz):
@@ -254,15 +302,14 @@ uwagi = [
     f"1. Niewymiarowane fazy krawędzi płyt {fmt(F_PL)}×45°, krawędzie pionowe R{fmt(R_PL)}.",
     f"2. Rzędy gniazd wycentrowane na module, rozstaw {fmt(POD)};",
     f"    rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
-    "3. Kołki i otwory boczne leżą w osiach gniazd.",
-    f"4. Gniazdo = Zippo {fmt(par('zippo_szer'))}×{fmt(par('zippo_grub'))} + luz "
-    f"{fmt(par('luz_x'))} / {fmt(par('luz_y'))} (test_gniazdo OK).",
-    f"5. E = gniazdo schodkowe na wypukły wzór: dolne {fmt(EMB_Z)} mm",
-    f"    {fmt(GN_X)}×{fmt(GN_Y)}, wyżej {fmt(EMB_X)}×{fmt(EMB_Y)} (wymiar wzoru do pomiaru).",
+    f"3. Gniazda pochylone {fmt(par('kat_pochylenia'))}° do tyłu, dno prostopadłe do osi (Z).",
+    f"4. Kołki: y = {fmt(Y_TYL)} od przodu; otwory boczne y = {fmt(KOLKI_BOK[0])} i {fmt(KOLKI_BOK[1])}.",
+    f"5. E = gniazdo schodkowe na wypukły wzór: dolne {fmt(EMB_Z)} mm {fmt(GN_X)}×{fmt(GN_Y)},",
+    f"    wyżej {fmt(EMB_X)}×{fmt(EMB_Y)} (wymiar wzoru do pomiaru).",
     "6. Druk bez podpór, płyty spodem do stołu; moduł = stół A1.",
 ]
 for i, s in enumerate(uwagi):
-    tekst(294, 145 - i * 4.4, s, fs=FS_MALE * 0.92, ha="left", weight="bold" if i == 0 else "normal")
+    tekst(294, 141 - i * 4.3, s, fs=FS_MALE * 0.92, ha="left", weight="bold" if i == 0 else "normal")
 
 # ---------------------------------------------------------------------------
 #  WIDOK IZOMETRYCZNY

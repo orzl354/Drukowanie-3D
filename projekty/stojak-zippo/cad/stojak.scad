@@ -68,7 +68,14 @@ kolumny    = 3;      // gniazd w rzedzie jednego modulu
 podzialka  = 52;     // rozstaw gniazd w osi X -> szerokosc modulu = kolumny*podzialka
 glebokosc  = 32;     // glebokosc jednego schodka (os Y)
 plyta_h    = 25;     // grubosc plyty = wysokosc schodka
-gniazdo_gl = 18;     // jak gleboko zapalniczka siedzi w gniezdzie
+// Gniazda POCHYLONE do tylu (szkic Tomka 2026-12-18): zapalniczka stoi na dnie
+// prostopadlym do swojej osi i opiera sie plecami o tylna scianke, a z przodu trzyma
+// ja niska warga. Widac prawie cala zapalniczke.
+// Przy 15 st. srodek ciezkosci (28 mm nad spodem) jest 7.2 mm za srodkiem spodu, czyli
+// dalej niz tylna krawedz spodu (6.5 mm) -> zapalniczka sama dociska sie do oparcia.
+kat_pochylenia = 15;  // [st.] pochylenie zapalniczki do tylu; 0 = gniazda pionowe
+gniazdo_gl = 6;      // wysokosc przedniej wargi = ile zapalniczki chowa sie z przodu
+scianka_przod = 4;   // minimalna scianka przed gniazdem (od przedniej krawedzi schodka)
 faza_gniazda = 1.0;  // rozszerzenie wejscia gniazda - latwiej wlozyc, ladniej wyglada
 
 promien    = 2.0;    // zaokraglenie pionowych krawedzi plyt
@@ -90,6 +97,19 @@ gn_y       = zippo_grub + luz_y;   // wymiar gniazda Y
 otw_d      = kolek_d + luz_kolka;
 gn_emb_x   = max(gn_x, emblemat_szer + luz_emblemat);   // gniazdo na wzor, nigdy wezsze niz zwykle
 gn_emb_y   = max(gn_y, emblemat_grub + luz_emblemat);
+
+// Geometria pochylonego gniazda (wspolrzedne wzgledem przodu i gory schodka)
+gn_max_y   = max(gn_y, gn_emb_y);                    // najszersze gniazdo - wedlug niego ustawienie
+gn_y0      = scianka_przod + gn_max_y / 2 * cos(kat_pochylenia);   // srodek dna od przodu schodka
+gn_z0      = -(gniazdo_gl + gn_y / 2 * sin(kat_pochylenia));       // srodek dna ponizej gory plyty
+gn_gl_max  = gniazdo_gl + gn_y * sin(kat_pochylenia);  // najglebszy punkt (tylny dolny rog)
+// tylna krawedz otworu na gornej powierzchni (wzgledem przodu schodka)
+function tyl_otworu(gw) = gn_y0 + gw / 2 * cos(kat_pochylenia)
+    + tan(kat_pochylenia) * (gniazdo_gl + (gn_y + gw) / 2 * sin(kat_pochylenia));
+// Plecy zapalniczki (dosunietej do oparcia) na wysokosci gornej krawedzi NASTEPNEGO schodka:
+// tam ewentualnie dotknelaby jego przedniej sciany
+function plecy_y(zp) = gn_y0 + gn_y / 2 * cos(kat_pochylenia) + zp * sin(kat_pochylenia);
+zp_kolizji = min(zippo_wys, (plyta_h - gn_z0 + gn_y / 2 * sin(kat_pochylenia)) / cos(kat_pochylenia));
 eps        = 0.01;
 
 // Pozycje kolkow (wspolrzedne Y liczone od przodu calego modulu)
@@ -117,7 +137,10 @@ for (u = [uklad_A, uklad_B, uklad_9])
     assert(!kolizja_sg(u[2]), str("Kolek srodek-gora trafia w gniazdo gornego schodka: ", u));
 
 assert(gn_x + 2 * 1.2 <= podzialka, "Za mala podzialka - scianka miedzy gniazdami < 1.2 mm");
-assert(gniazdo_gl + 1.2 * 3 <= plyta_h, "Za glebokie gniazdo - za cienkie dno plyty");
+assert(gn_gl_max + 1.2 * 3 <= plyta_h, "Za glebokie gniazdo - za cienkie dno plyty");
+assert(tyl_otworu(gn_max_y) + faza_gniazda + 2 <= glebokosc, "Gniazdo nie miesci sie w glebokosci schodka");
+assert(plecy_y(zp_kolizji) + 1 <= glebokosc,
+       str("Pochylona zapalniczka uderza w nastepny schodek: plecy na y=", plecy_y(zp_kolizji)));
 assert(szer <= 250 && 3 * glebokosc <= 250, "Plyta nie miesci sie na stole A1");
 
 // ===========================================================================
@@ -141,34 +164,40 @@ module plyta(x, y, h) {
     }
 }
 
-// gniazdo na zapalniczke; srodek w (cx, cy), gora na wysokosci h.
-// emb = true -> gniazdo schodkowe na zapalniczke z wypuklym wzorem (patrz EMBLEMAT wyzej)
-module gniazdo(cx, cy, h, emb = false) {
-    // gorna czesc: od dna (zwykle) albo od wysokosci wzoru (schodkowe)
-    z0  = emb ? emblemat_od_dolu : 0;
-    wx  = emb ? gn_emb_x : gn_x;
-    wy  = emb ? gn_emb_y : gn_y;
-    translate([cx - wx / 2, cy - wy / 2, h - gniazdo_gl + z0])
-        linear_extrude(gniazdo_gl - z0 + eps) zaokr_prost(wx, wy, zippo_r);
-    // dolny stopien o zwyklym wymiarze - ustala polozenie spodu zapalniczki.
-    // Stopien to pozioma polka skierowana do gory, wiec drukuje sie bez podpor.
+// Kieszen w ukladzie zapalniczki: os Z wzdluz zapalniczki, poczatek w srodku spodu.
+// emb = true -> schodkowa: dolne emblemat_od_dolu mm zwykly wymiar, wyzej szerzej na wzor.
+module kieszen(emb = false) {
+    L = 3 * plyta_h;    // wystarczajaco dlugo, zeby wyjsc ponad plyte
+    translate([-gn_x / 2, -gn_y / 2, 0])
+        linear_extrude(emb ? emblemat_od_dolu + eps : L) zaokr_prost(gn_x, gn_y, zippo_r);
     if (emb)
-        translate([cx - gn_x / 2, cy - gn_y / 2, h - gniazdo_gl])
-            linear_extrude(emblemat_od_dolu + eps) zaokr_prost(gn_x, gn_y, zippo_r);
-    // faza na wejsciu
-    translate([cx, cy, h - faza_gniazda])
-        hull() {
-            translate([-wx / 2, -wy / 2, 0])
-                linear_extrude(eps) zaokr_prost(wx, wy, zippo_r);
-            translate([-wx / 2 - faza_gniazda, -wy / 2 - faza_gniazda, faza_gniazda])
-                linear_extrude(eps) zaokr_prost(wx + 2 * faza_gniazda, wy + 2 * faza_gniazda, zippo_r + faza_gniazda);
+        translate([-gn_emb_x / 2, -gn_emb_y / 2, emblemat_od_dolu])
+            linear_extrude(L) zaokr_prost(gn_emb_x, gn_emb_y, zippo_r);
+}
+
+// Kieszen ustawiona w plycie: (cx, cy) = srodek dna w rzucie, h = gora plyty
+module kieszen_w_plycie(cx, cy, h, emb = false) {
+    translate([cx, cy, h + gn_z0]) rotate([-kat_pochylenia, 0, 0]) kieszen(emb);
+}
+
+// Gniazdo = pochylona kieszen + faza na wejsciu (lejek: obrys otworu poszerzony o faze)
+module gniazdo(cx, cy, h, emb = false) {
+    kieszen_w_plycie(cx, cy, h, emb);
+    hull() {
+        intersection() {
+            kieszen_w_plycie(cx, cy, h, emb);
+            translate([cx - 100, cy - 100, h - faza_gniazda]) cube([200, 200, eps]);
         }
+        translate([0, 0, h]) linear_extrude(eps)
+            offset(r = faza_gniazda) projection(cut = true)
+                translate([0, 0, -h]) kieszen_w_plycie(cx, cy, h, emb);
+    }
 }
 
 // rzad gniazd na schodku o numerze s (0 = przod), plyta zaczyna sie na y0
 module rzad_gniazd(s, y0, h, n = kolumny, emb = false) {
     for (i = [0 : n - 1])
-        gniazdo(gniazdo_x(i, n), (s + 0.5) * glebokosc - y0, h, emb);
+        gniazdo(gniazdo_x(i, n), s * glebokosc + gn_y0 - y0, h, emb);
 }
 
 // pionowy otwor na kolek; od_gory = true -> wierci sie od gornej powierzchni
@@ -244,12 +273,12 @@ module kolek() {
 // TEST: maly wydruk do sprawdzenia luzu gniazda i kolka zanim pojda setki gramow.
 // Jedno gniazdo, jeden otwor pionowy, jeden poziomy (lza).
 module test() {
-    h = gniazdo_gl + 4;
+    h = max(gn_gl_max + 4, otwor_gl + 4);
     x = gn_x + 2 * 8 + 14;
-    y = gn_y + 2 * 6;
+    y = tyl_otworu(gn_max_y) + faza_gniazda + 4;
     difference() {
         plyta(x, y, h);
-        gniazdo(8 + gn_x / 2, y / 2, h);
+        gniazdo(8 + gn_x / 2, gn_y0, h);
         translate([x - 7, y / 2, h - otwor_gl]) cylinder(d = otw_d, h = otwor_gl + 1);
         translate([x - otwor_gl, y / 2, h / 2 - 3]) otwor_lza(otw_d, otwor_gl + 1);
     }
@@ -262,15 +291,15 @@ test_scianka = 3.0;     // 3 mm = ok. 7 perymetrow przy dyszy 0.4, sztywne i bez
 test_dno     = 2.0;
 module test_gniazdo(emb = false) {
     x = (emb ? gn_emb_x : gn_x) + 2 * test_scianka;
-    y = (emb ? gn_emb_y : gn_y) + 2 * test_scianka;
-    h = gniazdo_gl + test_dno;
-    napis = emb ? str("E ", gn_emb_y) : str(gn_x, "x", gn_y);
+    y = tyl_otworu(gn_max_y) + faza_gniazda + test_scianka;
+    h = gn_gl_max + test_dno + 1;
+    napis = emb ? str("E", gn_emb_y, " ", kat_pochylenia, "st") : str(gn_x, "x", gn_y, " ", kat_pochylenia, "st");
     difference() {
         plyta(x, y, h);
-        gniazdo(x / 2, y / 2, h, emb);
+        gniazdo(x / 2, gn_y0, h, emb);
         // napis wglebiony 0.6 mm w przednia scianke (pionowa sciana drukuje tekst czysto)
         translate([x / 2, 0.6, h / 2]) rotate([90, 0, 0])
-            linear_extrude(1) text(napis, size = 4.5, halign = "center", valign = "center",
+            linear_extrude(1) text(napis, size = 3.2, halign = "center", valign = "center",
                                    font = "Liberation Sans:style=Bold");
     }
 }
@@ -290,9 +319,11 @@ module modul(uklad = uklad_9, otw_l = false, otw_p = false, rozsun = 0, z_atrapa
     color(kolory[2]) translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora(uklad[2], emb_gora);
     if (z_atrapami)
         for (s = [0 : 2], i = [0 : uklad[s] - 1])
-            translate([gniazdo_x(i, uklad[s]), (s + 0.5) * glebokosc,
-                       (s + 1) * plyta_h + s * rozsun - gniazdo_gl])
-                atrapa();
+            // zapalniczka dosunieta plecami do oparcia (luz zostaje z przodu)
+            translate([gniazdo_x(i, uklad[s]), s * glebokosc + gn_y0,
+                       (s + 1) * plyta_h + s * rozsun + gn_z0])
+                rotate([-kat_pochylenia, 0, 0]) translate([0, (gn_y - zippo_grub) / 2, 0])
+                    atrapa();
     if (rozsun > 0) {
         color("Ivory") for (p = kolki_ps)
             translate([p[0], p[1], plyta_h + rozsun / 2 - kolek_l / 2]) kolek();

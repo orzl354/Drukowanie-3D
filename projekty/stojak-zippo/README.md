@@ -53,23 +53,42 @@ Każdy moduł to **3 płyty** drukowane osobno (podstawa, środek i góra) poł�
   się poszarpany. Czubek łzy ma 45°, więc drukuje się czysto bez podpór.
 - **Faza na dole płyt:** kompensuje „stopę słonia”, czyli rozlaną pierwszą warstwę, więc płyty
   przylegają do siebie bez szpary. Faza u góry daje ładny rowek na łączeniu.
-- **Schodek 25 mm wysokości / 32 mm głębokości, gniazdo 18 mm:** z każdej zapalniczki widać ok. 39 mm.
+- **Schodek 25 mm wysokości / 32 mm głębokości.** Przy pochyleniu 15° plecy przedniej zapalniczki
+  mijają przód następnego schodka o ok. 3,7 mm. Model pilnuje tego asercją: 20° już jej nie przejdzie,
+  więc większy kąt wymaga głębszych schodków.
 
-### Gniazdo
+### Gniazdo pochylone
+Zapalniczki są **pochylone o 15° do tyłu**, żeby było widać prawie całą (szkic z 2026-12-18):
+- **dno jest prostopadłe do osi zapalniczki**, więc stoi na całym spodzie,
+- **oparciem jest tylna ścianka gniazda** (pochylona tak jak zapalniczka),
+- **z przodu trzyma ją warga 6 mm**, i tylko tyle zapalniczki się chowa (wcześniej 18 mm).
+
+Dlaczego się nie przewróci: przy 15° środek ciężkości (ok. 28 mm nad spodem) jest 7,2 mm za środkiem
+spodu, czyli dalej niż tylna krawędź spodu (6,5 mm). Zapalniczka sama dociska się do oparcia, a luz
+zostaje z przodu. Przednia ściana gniazda ma zwis 15°, a dno jest pochyłe, więc wszystko drukuje się
+bez podpór (granica to ok. 45°).
+
+![Pochylone gniazdo w przekroju](zdjecia/render-gniazdo-pochylone.png)
+
+![Stojak z boku](zdjecia/render-bok.png)
+
+### Wymiary gniazda
 Stojak jest na prezent, więc nie znam wszystkich zapalniczek z kolekcji (mogą mieć emblematy,
 grawery albo być w wersji Armor). Dlatego gniazdo ma większy zapas niż przy zwykłym pasowaniu luźnym:
 - wymiary bazowe 39 × 13 × 57 mm (pomiar jednej sztuki, z dokładnością ok. 1 mm),
 - luz 1,0 mm na szerokość i 1,4 mm na grubość, czyli **gniazdo 40,0 × 14,4 mm**,
-- sprawdzone próbką `test_gniazdo` (wynik w Wnioskach).
+- wymiar 40 × 14,4 sprawdzony próbką `test_gniazdo` (jeszcze pionową, wynik w Wnioskach);
+  pochylone gniazdo trzeba sprawdzić nową próbką `test_gniazdo` (wytłoczone „… 15st”).
 
 ### Gniazda E: zapalniczki z wypukłym wzorem
 Dwie zapalniczki z kolekcji mają wypukły wzór, który zaczyna się **2 mm nad spodem**. W zwykłym
-gnieździe wzór oparłby się o krawędź i zapalniczka nie weszłaby na pełne 18 mm. Dlatego dwa najwyższe
+gnieździe wzór oparłby się o krawędź wargi i zapalniczka nie usiadłaby na dnie. Dlatego dwa najwyższe
 pojedyncze gniazda (górne schodki modułu lewego i prawego, płyta `gora_1_emblemat`) są **schodkowe**:
 - dolne 2 mm mają zwykły wymiar 40 × 14,4, więc trzymają spód zapalniczki w miejscu,
 - wyżej gniazdo jest poszerzone na wzór (`emblemat_grub` + luz 0,6).
 
-Zapalniczka wchodzi na pełną głębokość i stoi tak samo stabilnie jak w zwykłym gnieździe.
+Stopień jest liczony w układzie zapalniczki, czyli pochyla się razem z gniazdem.
+Zapalniczka siada na dnie i stoi tak samo stabilnie jak w zwykłym gnieździe.
 Płytkie gniazdo 2 mm odpadło, bo Zippo ma środek ciężkości ok. 28 mm nad spodem i stałoby
 praktycznie jak na gołym blacie. Półka stopnia jest skierowana do góry, więc drukuje się bez podpór.
 
@@ -122,22 +141,21 @@ python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-- `rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02**: cały stojak na 18 szt., A3, skala 1:2.
-  Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z gniazda w 1:1,
-  widok izometryczny i listę 7 pozycji.
-- `rysunek/stojak-9szt-A3.pdf`, nr **D3D-SZ-01 R1**: wersja 9 szt. (3-3-3), skala 1:1.
+`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R2**: cały stojak na 18 szt., A3, skala 1:2.
+Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z (2:1) z przekrojem pochylonego
+gniazda (warga 6, kąt 15°, szerokość 14,4), widok izometryczny i listę 7 pozycji.
+
+Arkusz wersji 9 szt. (D3D-SZ-01) usunąłem przy przejściu na pochylone gniazda, bo pokazywał
+pionowe. Model wersji 9 szt. dalej działa (`modul9`, `stojak-9szt-komplet.3mf`).
 
 Rzutowanie europejskie (metoda E), czyli widok z góry jest **pod** widokiem z przodu.
 Przekroje są opisane literami, więc mogą leżeć w dowolnym miejscu arkusza.
 
 ![Rysunek 18 szt.](rysunek/stojak-18szt-A3.png)
 
-Rysunki generują skrypty, które czytają wymiary i układy gniazd ze `stojak.scad`:
+Rysunek generuje skrypt, który czyta wymiary, układy gniazd i kąt ze `stojak.scad`:
 ```bash
 python3 cad/rysunek_18szt.py
-```
-```bash
-python3 cad/rysunek_9szt.py
 ```
 Wspólne narzędzia (wymiary, kreskowanie, tabliczka) są w `cad/rysunek_wspolne.py`.
 Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
@@ -146,11 +164,13 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 `gniazdo sprawdzone`. Płyty jeszcze nie wydrukowane.
 
 - [x] Wymiary zapalniczki: 39 × 13 × 57 mm.
-- [x] Próbka `test_gniazdo` (gniazdo 40 × 14,4): **pasuje**.
+- [x] Próbka `test_gniazdo` (gniazdo 40 × 14,4, pionowa): **pasuje**.
+- [x] Gniazda pochylone 15° z wargą 6 mm (szkic 2026-12-18).
+- [ ] Nowa próbka `test_gniazdo` (pochylona): czy zapalniczka ładnie się opiera i nie wypada.
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk płyt i kołków, sprawdzenie, czy kołki dobrze siedzą w otworach (`luz_kolka = 0,2`).
-- [x] Rysunek techniczny układu 18 szt. (D3D-SZ-02).
+- [x] Rysunek techniczny układu 18 szt. (D3D-SZ-02 R2, gniazda pochylone).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
