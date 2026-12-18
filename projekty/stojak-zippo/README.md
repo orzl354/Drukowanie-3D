@@ -28,7 +28,7 @@ pionowymi **kołkami Ø6** (po 2 między poziomami), a moduły łączą się bok
 Nieudany wydruk to wtedy jedna płyta, a nie cały moduł, więc idzie w kosz dużo mniej materiału.
 Przy okazji każdą płytę można wydrukować w innym kolorze bez żadnej zmiany filamentu w trakcie.
 
-Pliki do druku są w `stl/druk-plyty/`: **jeden plik = jedna płyta**, wyśrodkowana na stole A1.
+Pliki do druku są w **`stl/DO-DRUKU/`**: `1-drukuj-teraz/` (numer = kolejność) i `2-po-pomiarze-wzoru/` (2 płyty z gniazdem E). Jeden plik = jedna płyta, wyśrodkowana na stole A1. Instrukcja w `CZYTAJ.txt`.
 
 | Plik | Płyta | Wymiar [mm] |
 |---|---|---|
@@ -222,7 +222,7 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [x] Gniazda pochylone 15° z wargą 6 mm (szkic 2026-12-18): próbka trzyma, ale za luźno.
 - [x] Zmiana na 10° + oparcie 12 mm ponad płytę.
 - [x] Próbka `test_gniazdo` (10°, z oparciem): **trzyma idealnie** (2026-12-19).
-- [x] Wersja końcowa: druk po płytach, 9 płyt + 16 kołków (`stl/druk-plyty/`), każda płyta osobnym plikiem.
+- [x] Wersja końcowa: druk po płytach, 9 płyt + 16 kołków (`stl/DO-DRUKU/`), każda płyta osobnym plikiem.
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk 9 płyt i 16 kołków, sprawdzenie, czy kołki dobrze siedzą (`luz_kolka = 0,2`).
