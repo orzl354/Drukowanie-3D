@@ -26,14 +26,14 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R5", "2026-12-19", [
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R6", "2026-12-19", [
     ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
     ("2", "Podstawa środkowa", "1", "PLA", "podstawa_srodkowa.stl"),
     ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
     ("4", "Płyta środkowa", "3", "PLA", "srodek_2.stl"),
     ("5", "Płyta górna, 1 gn. E", "2", "PLA", "gora_1_emblemat.stl"),
     ("6", "Płyta górna, 3 gn.", "1", "PLA", "gora_3.stl"),
-    ("7", "Kołek Ø6×30", "16", "PLA / buk", "kolek.stl / meblowy"),
+    ("7", f"Kołek Ø{fmt(KD)}×{fmt(KL)}", "16", "PLA / buk", "kolek.stl / meblowy przycięty"),
 ])
 
 # ---------------------------------------------------------------------------
@@ -78,11 +78,10 @@ wym_poz(fx(0), fx(WT), fz(3 * H), fz(3 * H) + 15)
 for m in range(NM):
     wym_poz(fx(m * SZER), fx((m + 1) * SZER), fz(3 * H), fz(3 * H) + 7)
 wym_pion(fz(0), fz(3 * H), fx(0), fx(0) - 13)
+wym_pion(fz(0), fz(H), fx(0), fx(0) - 6, s=f"3×{fmt(H)}")
 # wysokość całkowita z oparciem najwyższego schodka (po prawej)
 xo_ = 2 * SZER + gniazdo_x(0, UA[2]) + OP_SZ / 2
 wym_pion(fz(0), fz(3 * H + OP_H), fx(xo_), fx(WT) + 6, x_obj2=fx(xo_))
-for s in range(3):
-    wym_pion(fz(s * H), fz((s + 1) * H), fx(0), fx(0) - 6)
 pozycja(fx(WT) + 16, fz(0) - 6, 3, fx(WT - 12), fz(4))
 
 # ---------------------------------------------------------------------------
@@ -297,7 +296,7 @@ def przekroj(SX, x_glob, etykieta, poz):
                 if etykieta == "A" and s == 0:          # oznaczenie szczegółu Z
                     zc = P(GN_Y0, H - 5)
                     ax.add_patch(Circle(zc, 9, fill=False, lw=CIENKA, zorder=5))
-                    tekst(zc[0] - 2, zc[1] - 12, "Z", fs=FS * 1.1, weight="bold")
+                    tekst(zc[0] + 11, zc[1] - 6, "Z", fs=FS * 1.1, weight="bold")
     # numery pozycji płyt, po prawej
     xb = P(0, 0)[0] + 9
     for s, nr in enumerate(poz):

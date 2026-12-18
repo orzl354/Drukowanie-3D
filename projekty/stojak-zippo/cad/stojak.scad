@@ -68,7 +68,8 @@ luz_emblemat     = 0.6;   // laczny luz na wzor; mniejszy niz luz_y, bo spod trz
 kolumny    = 3;      // gniazd w rzedzie jednego modulu
 podzialka  = 52;     // rozstaw gniazd w osi X -> szerokosc modulu = kolumny*podzialka
 glebokosc  = 32;     // glebokosc jednego schodka (os Y)
-plyta_h    = 25;     // grubosc plyty = wysokosc schodka
+plyta_h    = 15;     // grubosc plyty = wysokosc schodka (2026-12-19: 25 -> 15, ok. 30% mniej filamentu;
+                     // dzieki gniazdom na mijanke tylne rzedy dalej widac)
 // Gniazda POCHYLONE do tylu (szkic Tomka 2026-12-18): zapalniczka stoi na dnie
 // prostopadlym do swojej osi i opiera sie plecami o tylna scianke, a z przodu trzyma
 // ja niska warga. Widac prawie cala zapalniczke.
@@ -93,7 +94,7 @@ faza       = 0.8;    // faza gornej i dolnej krawedzi plyt (dolna = kompensacja 
 //  KOLKI  (standardowy kolek meblowy 6x30 albo drukowany)
 // ---------------------------------------------------------------------------
 kolek_d   = 6;
-kolek_l   = 30;
+kolek_l   = 20;   // przy plytach 15 mm (otwor 11 mm z kazdej strony); meblowy 6x30 trzeba przyciac
 otwor_gl  = kolek_l / 2 + 1;   // +1 mm zapasu, zeby kolek nie oparl sie o dno
 
 // ---------------------------------------------------------------------------

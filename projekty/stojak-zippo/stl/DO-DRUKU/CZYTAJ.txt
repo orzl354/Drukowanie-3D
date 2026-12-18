@@ -16,4 +16,5 @@ PO 01 i 02 SPRAWDZ: czy kolek wchodzi w otwor plyty 02.
 
 SKLADANIE: kolek do polowy w plyte nizsza, nakladasz plyte wyzsza.
   2 kolki miedzy kazdymi poziomami, 4 kolki laczace moduly bokiem.
+  Kolki maja 6 x 20 mm (meblowe 6 x 30 trzeba przyciac na 20).
   Kolejnosc modulow od lewej: lewy - srodkowy - prawy.

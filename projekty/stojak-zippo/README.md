@@ -7,7 +7,7 @@ Schodkowy stojak na **18 zapalniczek Zippo**, na prezent. Inspiracją był drewn
 ze schodkami, a podział na płyty i rozmieszczenie gniazd pochodzą z moich szkiców
 (`zdjecia/szkic-tomka.webp`).
 
-Stojak to **3 moduły obok siebie** (razem 468 × 96 × 87 mm z oparciami). Każdy moduł ma 3 schodki,
+Stojak to **3 moduły obok siebie** (razem 468 × 96 × 57 mm z oparciami; schodek 15 mm). Każdy moduł ma 3 schodki,
 a liczba gniazd zmienia się na zmianę:
 
 | Moduł | Przód (najniżej) | Środek | Tył (najwyżej) |
@@ -30,20 +30,20 @@ Przy okazji każdą płytę można wydrukować w innym kolorze bez żadnej zmian
 
 Pliki do druku są w **`stl/DO-DRUKU/`**: `1-drukuj-teraz/` (numer = kolejność) i `2-po-pomiarze-wzoru/` (2 płyty z gniazdem E). Jeden plik = jedna płyta, wyśrodkowana na stole A1. Instrukcja w `CZYTAJ.txt`.
 
-| Plik | Płyta | Wymiar [mm] |
+| Plik w `stl/DO-DRUKU/` | Płyta | Wymiar [mm] |
 |---|---|---|
-| `modul-1-lewy-1-najnizsza.3mf` | 3 gniazda, otwory boczne po prawej | 156 × 96 × 37 |
-| `modul-1-lewy-2-srednia.3mf` | 2 gniazda | 156 × 64 × 37 |
-| `modul-1-lewy-3-najwyzsza.3mf` | 1 gniazdo E | 156 × 32 × 37 |
-| `modul-2-srodkowy-1-najnizsza.3mf` | 1 gniazdo, otwory boczne po obu stronach | 156 × 96 × 37 |
-| `modul-2-srodkowy-2-srednia.3mf` | 2 gniazda | 156 × 64 × 37 |
-| `modul-2-srodkowy-3-najwyzsza.3mf` | 3 gniazda | 156 × 32 × 37 |
-| `modul-3-prawy-1-najnizsza.3mf` | 3 gniazda, otwory boczne po lewej | 156 × 96 × 37 |
-| `modul-3-prawy-2-srednia.3mf` | 2 gniazda | 156 × 64 × 37 |
-| `modul-3-prawy-3-najwyzsza.3mf` | 1 gniazdo E | 156 × 32 × 37 |
-| `kolki-18szt.3mf` | 16 kołków + 2 zapasowe, stoją pionowo | Ø6 × 30 |
+| `1-drukuj-teraz/01-kolki-18szt.3mf` | 16 kołków + 2 zapasowe, stoją pionowo | Ø6 × 20 |
+| `1-drukuj-teraz/02-modul-srodkowy-najnizsza.3mf` | 1 gniazdo, otwory boczne po obu stronach | 156 × 96 × 27 |
+| `1-drukuj-teraz/03-modul-srodkowy-srednia.3mf` | 2 gniazda | 156 × 64 × 27 |
+| `1-drukuj-teraz/04-modul-srodkowy-najwyzsza.3mf` | 3 gniazda | 156 × 32 × 27 |
+| `1-drukuj-teraz/05-modul-lewy-najnizsza.3mf` | 3 gniazda, otwory boczne po prawej | 156 × 96 × 27 |
+| `1-drukuj-teraz/06-modul-lewy-srednia.3mf` | 2 gniazda | 156 × 64 × 27 |
+| `1-drukuj-teraz/07-modul-prawy-najnizsza.3mf` | 3 gniazda, otwory boczne po lewej | 156 × 96 × 27 |
+| `1-drukuj-teraz/08-modul-prawy-srednia.3mf` | 2 gniazda | 156 × 64 × 27 |
+| `2-po-pomiarze-wzoru/09-modul-lewy-najwyzsza-E.3mf` | 1 gniazdo E | 156 × 32 × 27 |
+| `2-po-pomiarze-wzoru/10-modul-prawy-najwyzsza-E.3mf` | 1 gniazdo E | 156 × 32 × 27 |
 
-(37 mm = 25 mm płyty + 12 mm oparcia nad nią.)
+(27 mm = 15 mm płyty + 12 mm oparcia nad nią.)
 
 **Składanie:** kołki wcisnąć do połowy w płytę niższą, nałożyć płytę wyższą. Kołki stoją tylko
 tam, gdzie płyty na siebie zachodzą, więc płyta wyższa da się założyć tylko w jednym położeniu.
@@ -51,13 +51,13 @@ Sprawdziłem w modelu, że kołki wchodzą w otwory obu płyt bez kolizji: czę�
 i płyt jest pusta, a przy kołkach przesuniętych o 1 mm (kontrola pozytywna) już nie.
 Otwór ma Ø6,2 na kołek Ø6, a pasowanie **nie jest jeszcze sprawdzone wydrukiem**: jak kołek lata,
 kropla kleju, a jak nie wchodzi, rozwiercić wiertłem 6,5. Zamiast drukowanych można dać bukowe
-kołki meblowe 6×30.
+kołki meblowe 6×30 przycięte na 20 mm.
 
 ![Rozstrzelony stojak](zdjecia/render-18szt-rozstrzel.png)
 
 ### Wersja w całości (alternatywa): 3 wydruki
-Każdy moduł jednym wydrukiem (156 × 96 × 87 mm), bez kołków pionowych, kolory przez zmianę
-filamentu na wysokości 25 i 50 mm: `stl/stojak18-{1,2,3}-modul-*.3mf`. Mniej składania, ale
+Każdy moduł jednym wydrukiem (156 × 96 × 57 mm), bez kołków pionowych, kolory przez zmianę
+filamentu na wysokości 15 i 30 mm: `stl/stojak18-{1,2,3}-modul-*.3mf`. Mniej składania, ale
 nieudany wydruk to cały moduł do kosza.
 
 ![Moduł w całości](zdjecia/render-modul-lewy.png)
@@ -78,7 +78,8 @@ nieudany wydruk to cały moduł do kosza.
   się poszarpany. Czubek łzy ma 45°, więc drukuje się czysto bez podpór.
 - **Faza na dole płyt:** kompensuje „stopę słonia”, czyli rozlaną pierwszą warstwę, więc płyty
   przylegają do siebie bez szpary. Faza u góry daje ładny rowek na łączeniu.
-- **Schodek 25 mm wysokości / 32 mm głębokości.** Przy pochyleniu 10° plecy przedniej zapalniczki
+- **Schodek 15 mm wysokości / 32 mm głębokości** (było 25 mm; zmiana 2026-12-19, ok. 30 % mniej filamentu,
+  a dzięki gniazdom na mijankę tylne rzędy dalej widać, patrz `zdjecia/porownanie-wysokosci-schodka.png`). Przy pochyleniu 10° plecy przedniej zapalniczki
   mijają przód następnego schodka o ok. 6,8 mm, a tył oparcia o ok. 5 mm. Model pilnuje obu rzeczy
   asercjami: 20° już nie przejdzie, więc większy kąt wymaga głębszych schodków.
 
@@ -158,14 +159,19 @@ wokół każdego otworu tak samo jak wokół zewnętrznej krawędzi. Każde gnia
 litych ścian, dno z 5 pełnych warstw, a oparcie (4 mm) jest prawie w całości ścianami. Rzadkie jest
 tylko wnętrze schodków, którego nikt nie widzi i które nic nie dźwiga.
 
-**Szacunek materiału** (liczony z powierzchni i objętości siatki, przybliżony, dokładnie policzy slicer):
+**Szacunek materiału** (schodek 15 mm, liczony z powierzchni i objętości siatki, przybliżony,
+dokładnie policzy slicer):
 
-| Ustawienia | Na moduł | Cały stojak |
+| Ustawienia | Po płytach (9 płyt + 16 kołków) | Moduły w całości (3 + 4 kołki) |
 |---|---|---|
-| domyślne Bambu (2 ściany, 15 %) | ok. 205 g | ok. 615 g |
-| 4 ściany, 8 % | ok. 190 g | ok. 570 g |
-| **3 ściany, 5 górnych warstw, 8 %** (zalecane) | **ok. 165 g** | **ok. 500 g** |
-| 3 ściany, 5 % (minimum) | ok. 145 g | ok. 430 g |
+| domyślne Bambu (2 ściany, 15 %) | ok. 515 g | ok. 415 g |
+| **3 ściany, 5 górnych warstw, 8 %** (zalecane) | **ok. 470 g** | **ok. 360 g** |
+| 3 ściany, 5 % (minimum) | ok. 435 g | ok. 320 g |
+
+**Podział na płyty kosztuje ok. 110 g więcej** niż moduły w całości: na każdym styku płyt dochodzą
+ukryte warstwy górne i dolne na całej powierzchni styku. Podział pionowy po schodkach sprawdziłem
+dla porównania i wychodzi podobnie (ok. 450 g), bo narzut bierze się z samego dzielenia na części.
+Dla porównania przy schodku 25 mm było ok. 500 g (moduły w całości).
 
 Przy takiej bryle większość materiału idzie w ściany i warstwy wierzchnie, nie w wypełnienie.
 Dlatego 4 ściany przy 8 % dają prawie tyle co ustawienia domyślne, a zejście z wypełnieniem
@@ -178,7 +184,7 @@ w otworze), potem reszta. Szacunek materiału z tabeli dotyczy modułu w całoś
 trochę więcej (dochodzą ściany i warstwy na stykach płyt), dokładnie pokaże slicer.
 
 Przy wersji w całości kolory schodków robi się zmianą filamentu na wysokości: po Slice przesuń
-suwak warstw na 25,0 mm, kliknij „+” i wybierz szpulę z AMS Lite, to samo na 50,0 mm.
+suwak warstw na 15,0 mm, kliknij „+” i wybierz szpulę z AMS Lite, to samo na 30,0 mm.
 
 Pliki 3MF niosą tylko geometrię, bez ustawień procesu: profil wyżej ustawiasz raz w Bambu Studio
 i zapisujesz jako własny (np. „PLA oszczędny 8%”), wtedy przyda się do wszystkich płyt.
@@ -195,7 +201,7 @@ python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R5**: cały stojak na 18 szt., A3, skala 1:2.
+`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R6**: cały stojak na 18 szt., A3, skala 1:2.
 Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z (2:1) z przekrojem pochylonego
 gniazda (warga 6, kąt 10°, szerokość 14,4, oparcie 12 nad płytą), widok izometryczny i listę 7 pozycji (płyty + 16 kołków).
 
@@ -226,7 +232,7 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk 9 płyt i 16 kołków, sprawdzenie, czy kołki dobrze siedzą (`luz_kolka = 0,2`).
-- [x] Rysunek techniczny (D3D-SZ-02 R5: płyty z kołkami, gniazda 10° z oparciem).
+- [x] Rysunek techniczny (D3D-SZ-02 R6: schodek 15 mm, płyty z kołkami 6×20, gniazda 10° z oparciem).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
@@ -238,3 +244,6 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
   18 gniazd. Decyzja: każdy moduł drukowany w całości, kolory schodków przez zmianę filamentu na wysokości.
 - **2026-12-19, decyzja o druku:** po płytach zamiast modułów w całości, bo nieudany wydruk
   kosztuje wtedy jedną płytę, a nie cały moduł.
+- **2026-12-19, oszczędność filamentu:** schodek 25 → 15 mm (kołki 30 → 20 mm). Szacunek dla
+  modułów w całości 500 → 360 g. Zwężenie rozstawu (52 → 46) odrzucone: tylko ok. 35 g mniej,
+  a między gniazdami nie ma już miejsca na kołki. Druk po płytach to ok. 470 g.
