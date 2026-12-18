@@ -20,9 +20,9 @@
 
 // PODGLADY 18 szt.:  "stojak18" (z atrapami) | "pusty18" | "rozstrzel18" | "gora18" (widok z gory)
 // CZESCI 18 szt.:    "podstawa_lewa" | "podstawa_srodkowa" | "podstawa_prawa"
-//                    "srodek_2" (x3) | "gora_1" (x2) | "gora_3" (x1) | "kolek" (x16)
+//                    "srodek_2" (x3) | "gora_1_emblemat" (x2) | "gora_3" (x1) | "kolek" (x16)
 // WERSJA 9 szt.:     "modul9" | "modul" | "rozstrzel" | "podstawa" | "srodek" | "gora"
-// TESTY:             "test" | "test_gniazdo"
+// TESTY:             "test" | "test_gniazdo" | "test_gniazdo_emblemat"
 czesc = "stojak18";
 
 $fa = 2;
@@ -47,6 +47,19 @@ zippo_r    = 3.0;    // promien zaokraglenia naroznikow obudowy (widok z gory)
 luz_x = 1.0;         // laczny luz szerokosci gniazda (0.5 na strone)
 luz_y = 1.4;         // laczny luz grubosci gniazda (0.7 na strone)
 luz_kolka   = 0.2;   // otwor na kolek = kolek_d + luz_kolka (ciasno, ewentualnie klej)
+
+// ---------------------------------------------------------------------------
+//  GNIAZDA NA ZAPALNICZKI Z WYPUKLYM WZOREM (2 szt. w kolekcji)
+//  Wzor zaczyna sie 2 mm nad spodem zapalniczki. Gniazdo jest schodkowe:
+//   - dolne 2 mm: zwykly wymiar gniazda -> trzyma spod zapalniczki w miejscu,
+//   - wyzej: poszerzone na wzor -> zapalniczka wchodzi na pelna glebokosc.
+//  Dzieki temu stoi tak samo stabilnie jak w zwyklym gniezdzie.
+//  Takie gniazda sa na najwyzszych schodkach modulow lewego i prawego (gora_1, 2 szt.).
+// ---------------------------------------------------------------------------
+emblemat_grub    = 16.0;  // !! DO ZMIERZENIA: grubosc zapalniczki RAZEM ze wzorem (przod + tyl)
+emblemat_szer    = 39.0;  // !! DO ZMIERZENIA: szerokosc w miejscu wzoru (jesli wzor nie wychodzi na boki = zippo_szer)
+emblemat_od_dolu = 2.0;   // od tej wysokosci (od spodu zapalniczki) zaczyna sie wzor
+luz_emblemat     = 0.6;   // laczny luz na wzor; mniejszy niz luz_y, bo spod trzyma dolny stopien
 
 // ---------------------------------------------------------------------------
 //  UKLAD STOJAKA
@@ -75,6 +88,8 @@ szer       = kolumny * podzialka;
 gn_x       = zippo_szer + luz_x;   // wymiar gniazda X
 gn_y       = zippo_grub + luz_y;   // wymiar gniazda Y
 otw_d      = kolek_d + luz_kolka;
+gn_emb_x   = max(gn_x, emblemat_szer + luz_emblemat);   // gniazdo na wzor, nigdy wezsze niz zwykle
+gn_emb_y   = max(gn_y, emblemat_grub + luz_emblemat);
 eps        = 0.01;
 
 // Pozycje kolkow (wspolrzedne Y liczone od przodu calego modulu)
@@ -126,24 +141,34 @@ module plyta(x, y, h) {
     }
 }
 
-// gniazdo na zapalniczke; srodek w (cx, cy), gora na wysokosci h
-module gniazdo(cx, cy, h) {
-    translate([cx - gn_x / 2, cy - gn_y / 2, h - gniazdo_gl])
-        linear_extrude(gniazdo_gl + eps) zaokr_prost(gn_x, gn_y, zippo_r);
+// gniazdo na zapalniczke; srodek w (cx, cy), gora na wysokosci h.
+// emb = true -> gniazdo schodkowe na zapalniczke z wypuklym wzorem (patrz EMBLEMAT wyzej)
+module gniazdo(cx, cy, h, emb = false) {
+    // gorna czesc: od dna (zwykle) albo od wysokosci wzoru (schodkowe)
+    z0  = emb ? emblemat_od_dolu : 0;
+    wx  = emb ? gn_emb_x : gn_x;
+    wy  = emb ? gn_emb_y : gn_y;
+    translate([cx - wx / 2, cy - wy / 2, h - gniazdo_gl + z0])
+        linear_extrude(gniazdo_gl - z0 + eps) zaokr_prost(wx, wy, zippo_r);
+    // dolny stopien o zwyklym wymiarze - ustala polozenie spodu zapalniczki.
+    // Stopien to pozioma polka skierowana do gory, wiec drukuje sie bez podpor.
+    if (emb)
+        translate([cx - gn_x / 2, cy - gn_y / 2, h - gniazdo_gl])
+            linear_extrude(emblemat_od_dolu + eps) zaokr_prost(gn_x, gn_y, zippo_r);
     // faza na wejsciu
     translate([cx, cy, h - faza_gniazda])
         hull() {
-            translate([-gn_x / 2, -gn_y / 2, 0])
-                linear_extrude(eps) zaokr_prost(gn_x, gn_y, zippo_r);
-            translate([-gn_x / 2 - faza_gniazda, -gn_y / 2 - faza_gniazda, faza_gniazda])
-                linear_extrude(eps) zaokr_prost(gn_x + 2 * faza_gniazda, gn_y + 2 * faza_gniazda, zippo_r + faza_gniazda);
+            translate([-wx / 2, -wy / 2, 0])
+                linear_extrude(eps) zaokr_prost(wx, wy, zippo_r);
+            translate([-wx / 2 - faza_gniazda, -wy / 2 - faza_gniazda, faza_gniazda])
+                linear_extrude(eps) zaokr_prost(wx + 2 * faza_gniazda, wy + 2 * faza_gniazda, zippo_r + faza_gniazda);
         }
 }
 
 // rzad gniazd na schodku o numerze s (0 = przod), plyta zaczyna sie na y0
-module rzad_gniazd(s, y0, h, n = kolumny) {
+module rzad_gniazd(s, y0, h, n = kolumny, emb = false) {
     for (i = [0 : n - 1])
-        gniazdo(gniazdo_x(i, n), (s + 0.5) * glebokosc - y0, h);
+        gniazdo(gniazdo_x(i, n), (s + 0.5) * glebokosc - y0, h, emb);
 }
 
 // pionowy otwor na kolek; od_gory = true -> wierci sie od gornej powierzchni
@@ -198,11 +223,11 @@ module srodek(n = 3) {
 }
 
 // GORA: 1 schodek, lezy na tylnej czesci srodka
-module gora(n = 3) {
+module gora(n = 3, emb = false) {
     y0 = 2 * glebokosc;
     difference() {
         plyta(szer, glebokosc, plyta_h);
-        rzad_gniazd(2, y0, plyta_h, n);
+        rzad_gniazd(2, y0, plyta_h, n, emb);
         for (p = kolki_sg) otwor_pion(p, y0, plyta_h, false);
     }
 }
@@ -235,14 +260,14 @@ module test() {
 // Na przedniej sciance wytloczony wymiar gniazda, zeby po kilku probach nie pomylic wydrukow.
 test_scianka = 3.0;     // 3 mm = ok. 7 perymetrow przy dyszy 0.4, sztywne i bez wypelnienia
 test_dno     = 2.0;
-module test_gniazdo() {
-    x = gn_x + 2 * test_scianka;
-    y = gn_y + 2 * test_scianka;
+module test_gniazdo(emb = false) {
+    x = (emb ? gn_emb_x : gn_x) + 2 * test_scianka;
+    y = (emb ? gn_emb_y : gn_y) + 2 * test_scianka;
     h = gniazdo_gl + test_dno;
-    napis = str(gn_x, "x", gn_y);
+    napis = emb ? str("E ", gn_emb_y) : str(gn_x, "x", gn_y);
     difference() {
         plyta(x, y, h);
-        gniazdo(x / 2, y / 2, h);
+        gniazdo(x / 2, y / 2, h, emb);
         // napis wglebiony 0.6 mm w przednia scianke (pionowa sciana drukuje tekst czysto)
         translate([x / 2, 0.6, h / 2]) rotate([90, 0, 0])
             linear_extrude(1) text(napis, size = 4.5, halign = "center", valign = "center",
@@ -259,10 +284,10 @@ module atrapa() {
 
 // Jeden modul. kolory = [podstawa, srodek, gora]
 module modul(uklad = uklad_9, otw_l = false, otw_p = false, rozsun = 0, z_atrapami = true,
-             kolory = ["BurlyWood", "Peru", "Sienna"]) {
+             kolory = ["BurlyWood", "Peru", "Sienna"], emb_gora = false) {
     color(kolory[0]) podstawa(uklad[0], otw_l, otw_p);
     color(kolory[1]) translate([0, glebokosc, plyta_h + rozsun]) srodek(uklad[1]);
-    color(kolory[2]) translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora(uklad[2]);
+    color(kolory[2]) translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora(uklad[2], emb_gora);
     if (z_atrapami)
         for (s = [0 : 2], i = [0 : uklad[s] - 1])
             translate([gniazdo_x(i, uklad[s]), (s + 0.5) * glebokosc,
@@ -278,9 +303,9 @@ module modul(uklad = uklad_9, otw_l = false, otw_p = false, rozsun = 0, z_atrapa
 
 // Caly stojak na 18 szt.: lewy (A) + srodkowy (B) + prawy (A)
 module stojak18(odstep = 0, rozsun = 0, z_atrapami = true) {
-    modul(uklad_A, false, true, rozsun, z_atrapami);
+    modul(uklad_A, false, true, rozsun, z_atrapami, emb_gora = true);
     translate([szer + odstep, 0, 0]) modul(uklad_B, true, true, rozsun, z_atrapami);
-    translate([2 * (szer + odstep), 0, 0]) modul(uklad_A, true, false, rozsun, z_atrapami);
+    translate([2 * (szer + odstep), 0, 0]) modul(uklad_A, true, false, rozsun, z_atrapami, emb_gora = true);
     if (odstep > 0)     // kolki boczne miedzy podstawami
         color("Ivory") for (j = [1, 2], y = kolki_bok)
             translate([j * (szer + odstep) - odstep / 2 - kolek_l / 2, y, plyta_h / 2])
@@ -299,6 +324,7 @@ else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p
 else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false);
 else if (czesc == "srodek_2")        srodek(2);
 else if (czesc == "gora_1")          gora(1);
+else if (czesc == "gora_1_emblemat") gora(1, emb = true);   // 2 szt.: moduly lewy i prawy
 else if (czesc == "gora_3")          gora(3);
 // wersja 9 szt.
 else if (czesc == "modul9")          modul(uklad_9);
@@ -311,3 +337,4 @@ else if (czesc == "gora")            gora(3);
 else if (czesc == "kolek")           kolek();
 else if (czesc == "test")            test();
 else if (czesc == "test_gniazdo")    test_gniazdo();
+else if (czesc == "test_gniazdo_emblemat") test_gniazdo(emb = true);

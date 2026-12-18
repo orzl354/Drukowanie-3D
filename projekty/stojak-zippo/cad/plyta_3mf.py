@@ -27,7 +27,7 @@ ZESTAWY = {
     "stojak18-modul-lewy.3mf": [
         ("podstawa_lewa.stl", "1 podstawa lewa (3 gniazda)", [(60, 8)]),
         ("srodek_2.stl",      "2 srodek (2 gniazda)",        [(60, 110)]),
-        ("gora_1.stl",        "3 gora (1 gniazdo)",          [(60, 180)]),
+        ("gora_1_emblemat.stl", "3 gora (1 gniazdo na wzor)", [(60, 180)]),
         ("kolek.stl",         "4 kolek",                     KOLKI_4),
     ],
     "stojak18-modul-srodkowy.3mf": [
@@ -39,7 +39,7 @@ ZESTAWY = {
     "stojak18-modul-prawy.3mf": [
         ("podstawa_prawa.stl", "1 podstawa prawa (3 gniazda)", [(60, 8)]),
         ("srodek_2.stl",       "2 srodek (2 gniazda)",         [(60, 110)]),
-        ("gora_1.stl",         "3 gora (1 gniazdo)",           [(60, 180)]),
+        ("gora_1_emblemat.stl", "3 gora (1 gniazdo na wzor)", [(60, 180)]),
         ("kolek.stl",          "4 kolek",                      KOLKI_4),
     ],
 }

@@ -15,6 +15,10 @@ S = 0.5                       # skala 1:2 - mnożnik model -> papier
 W.ustaw_skale(S)
 
 UA, UB = uklad("uklad_A"), uklad("uklad_B")
+# gniazdo schodkowe na zapalniczkę z wypukłym wzorem (górny schodek modułów A)
+EMB_X = max(GN_X, par("emblemat_szer") + par("luz_emblemat"))
+EMB_Y = max(GN_Y, par("emblemat_grub") + par("luz_emblemat"))
+EMB_Z = par("emblemat_od_dolu")
 MODULY = [  # (układ gniazd [przód, środek, tył], otwór boczny z lewej, z prawej)
     (UA, False, True),
     (UB, True, True),
@@ -25,12 +29,12 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02", "2026-12-18", [
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R1", "2026-12-18", [
     ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
     ("2", "Podstawa środkowa", "1", "PLA", "podstawa_srodkowa.stl"),
     ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
     ("4", "Płyta środkowa", "3", "PLA", "srodek_2.stl"),
-    ("5", "Płyta górna, 1 gn.", "2", "PLA", "gora_1.stl"),
+    ("5", "Płyta górna, 1 gn. E", "2", "PLA", "gora_1_emblemat.stl"),
     ("6", "Płyta górna, 3 gn.", "1", "PLA", "gora_3.stl"),
     ("7", "Kołek Ø6×30", "16", "PLA / buk", "kolek.stl / meblowy"),
 ])
@@ -91,6 +95,10 @@ for m, (u, otw_l, otw_p) in enumerate(MODULY):
         for i in range(u[s]):
             cx = ox + gniazdo_x(i, u[s])
             linia(zaokr_prost(tx(cx - GN_X / 2), ty(cy - GN_Y / 2), GN_X * S, GN_Y * S, GN_R * S))
+            if s == 2 and u is UA:      # gniazdo schodkowe: widać też szerszą górną część
+                linia(zaokr_prost(tx(cx - EMB_X / 2), ty(cy - EMB_Y / 2), EMB_X * S, EMB_Y * S, GN_R * S))
+                tekst(tx(cx - EMB_X / 2) + 2, ty(cy - EMB_Y / 2) - 1.9, "E", fs=FS_MALE * 1.1,
+                      ha="center", weight="bold")
             os_pozioma(tx(cx - GN_X / 2) - 2, tx(cx + GN_X / 2) + 2, ty(cy))
             os_pionowa(tx(cx), ty(cy - GN_Y / 2) - 2, ty(cy + GN_Y / 2) + 2)
     # otwory na kołki pionowe (pod płytami - kreskowe)
@@ -243,19 +251,18 @@ wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 # ---------------------------------------------------------------------------
 uwagi = [
     "UWAGI:",
-    f"1. Niewymiarowane fazy krawędzi płyt {fmt(F_PL)}×45°,",
-    f"    pionowe krawędzie płyt R{fmt(R_PL)}.",
-    f"2. Rzędy gniazd wycentrowane na module, rozstaw {fmt(POD)}.",
-    f"    Rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
+    f"1. Niewymiarowane fazy krawędzi płyt {fmt(F_PL)}×45°, krawędzie pionowe R{fmt(R_PL)}.",
+    f"2. Rzędy gniazd wycentrowane na module, rozstaw {fmt(POD)};",
+    f"    rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
     "3. Kołki i otwory boczne leżą w osiach gniazd.",
     f"4. Gniazdo = Zippo {fmt(par('zippo_szer'))}×{fmt(par('zippo_grub'))} + luz "
-    f"{fmt(par('luz_x'))} / {fmt(par('luz_y'))};",
-    "    sprawdzone wydrukiem test_gniazdo (2026-12-17).",
-    "5. Druk bez podpór, płyty spodem do stołu.",
-    "6. Moduł = 3 płyty + kołki = jeden stół A1.",
+    f"{fmt(par('luz_x'))} / {fmt(par('luz_y'))} (test_gniazdo OK).",
+    f"5. E = gniazdo schodkowe na wypukły wzór: dolne {fmt(EMB_Z)} mm",
+    f"    {fmt(GN_X)}×{fmt(GN_Y)}, wyżej {fmt(EMB_X)}×{fmt(EMB_Y)} (wymiar wzoru do pomiaru).",
+    "6. Druk bez podpór, płyty spodem do stołu; moduł = stół A1.",
 ]
 for i, s in enumerate(uwagi):
-    tekst(294, 145 - i * 4.4, s, fs=FS_MALE * 0.98, ha="left", weight="bold" if i == 0 else "normal")
+    tekst(294, 145 - i * 4.4, s, fs=FS_MALE * 0.92, ha="left", weight="bold" if i == 0 else "normal")
 
 # ---------------------------------------------------------------------------
 #  WIDOK IZOMETRYCZNY

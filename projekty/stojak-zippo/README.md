@@ -31,7 +31,7 @@ Każdy moduł to **3 płyty** drukowane osobno (podstawa, środek i góra) poł�
 | `podstawa_srodkowa` | 1 | 1 | 156 × 96 × 25, otwory boczne po obu stronach |
 | `podstawa_prawa` | 1 | 3 | 156 × 96 × 25, otwory boczne po lewej |
 | `srodek_2` | 3 | 2 | 156 × 64 × 25 |
-| `gora_1` | 2 | 1 | 156 × 32 × 25 |
+| `gora_1_emblemat` | 2 | 1 schodkowe (E) | 156 × 32 × 25 |
 | `gora_3` | 1 | 3 | 156 × 32 × 25 |
 | `kolek` (albo kołek meblowy 6×30) | 16 | — | Ø6 × 30 (12 pionowych + 4 boczne) |
 
@@ -61,6 +61,24 @@ grawery albo być w wersji Armor). Dlatego gniazdo ma większy zapas niż przy z
 - wymiary bazowe 39 × 13 × 57 mm (pomiar jednej sztuki, z dokładnością ok. 1 mm),
 - luz 1,0 mm na szerokość i 1,4 mm na grubość, czyli **gniazdo 40,0 × 14,4 mm**,
 - sprawdzone próbką `test_gniazdo` (wynik w Wnioskach).
+
+### Gniazda E: zapalniczki z wypukłym wzorem
+Dwie zapalniczki z kolekcji mają wypukły wzór, który zaczyna się **2 mm nad spodem**. W zwykłym
+gnieździe wzór oparłby się o krawędź i zapalniczka nie weszłaby na pełne 18 mm. Dlatego dwa najwyższe
+pojedyncze gniazda (górne schodki modułu lewego i prawego, płyta `gora_1_emblemat`) są **schodkowe**:
+- dolne 2 mm mają zwykły wymiar 40 × 14,4, więc trzymają spód zapalniczki w miejscu,
+- wyżej gniazdo jest poszerzone na wzór (`emblemat_grub` + luz 0,6).
+
+Zapalniczka wchodzi na pełną głębokość i stoi tak samo stabilnie jak w zwykłym gnieździe.
+Płytkie gniazdo 2 mm odpadło, bo Zippo ma środek ciężkości ok. 28 mm nad spodem i stałoby
+praktycznie jak na gołym blacie. Półka stopnia jest skierowana do góry, więc drukuje się bez podpór.
+
+![Gniazdo schodkowe w przekroju](zdjecia/render-gniazdo-emblemat.png)
+
+**Do zmierzenia:** `emblemat_grub` (grubość zapalniczki razem ze wzorem) i `emblemat_szer`
+(szerokość w miejscu wzoru). Teraz w modelu są wartości zgadywane: 16,0 i 39,0 mm.
+Po pomiarze wpisz je w `stojak.scad`, przeeksportuj `gora_1_emblemat` i sprawdź próbką
+`test_gniazdo_emblemat` (ma wytłoczony wymiar „E …”).
 
 ## Materiał
 **PLA Matte** (bezpiecznie) albo **PLA Wood**, jeśli ma przypominać drewno. To czysta ekspozycja:
@@ -130,6 +148,7 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [x] Wymiary zapalniczki: 39 × 13 × 57 mm.
 - [x] Próbka `test_gniazdo` (gniazdo 40 × 14,4): **pasuje**.
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
+- [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk płyt i kołków, sprawdzenie, czy kołki dobrze siedzą w otworach (`luz_kolka = 0,2`).
 - [x] Rysunek techniczny układu 18 szt. (D3D-SZ-02).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
