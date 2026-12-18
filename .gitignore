@@ -21,3 +21,7 @@ desktop.ini
 
 # UWAGA: projekty .3mf z Bambu Studio (te BEZ ".gcode" w nazwie) są
 # wersjonowane celowo - to pliki źródłowe z ustawieniami procesu.
+
+# --- Python ---
+__pycache__/
+*.pyc
