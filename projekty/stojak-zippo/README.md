@@ -22,46 +22,45 @@ Rząd 2-gniazdowy wypada dokładnie **między** gniazdami rzędu 3-gniazdowego (
 Dzięki temu tylna zapalniczka nie stoi w linii za przednią, więc widać ją od frontu w całości,
 a nie tylko wystający czubek.
 
-### Wersja końcowa: 3 wydruki
-Każdy moduł drukuje się **w całości, jednym wydrukiem** (156 × 96 × 87 mm, mieści się na A1).
-Moduły łączą się bokiem 4 kołkami Ø6 (po 2 na styk) w otworach bocznych podstaw.
+### Wersja końcowa: druk po płytach (9 płyt + 16 kołków)
+Każdy moduł drukuje się w **3 częściach: najniższa, średnia i najwyższa płyta**. Płyty łączą się
+pionowymi **kołkami Ø6** (po 2 między poziomami), a moduły łączą się bokiem 4 kołkami.
+Nieudany wydruk to wtedy jedna płyta, a nie cały moduł, więc idzie w kosz dużo mniej materiału.
+Przy okazji każdą płytę można wydrukować w innym kolorze bez żadnej zmiany filamentu w trakcie.
 
-| Część | Ilość | Gniazda (przód-środek-tył) | Plik do druku |
-|---|---|---|---|
-| `modul_lewy` | 1 | 3-2-1, góra E | `stl/stojak18-1-modul-lewy.3mf` |
-| `modul_srodkowy` | 1 | 1-2-3 | `stl/stojak18-2-modul-srodkowy.3mf` (z 5 kołkami) |
-| `modul_prawy` | 1 | 3-2-1, góra E | `stl/stojak18-3-modul-prawy.3mf` |
-| `kolek` (albo kołek meblowy 6×30) | 4 | — | w pliku modułu środkowego (+1 zapasowy) |
+Pliki do druku są w `stl/druk-plyty/`: **jeden plik = jedna płyta**, wyśrodkowana na stole A1.
 
-![Moduł lewy](zdjecia/render-modul-lewy.png)
+| Plik | Płyta | Wymiar [mm] |
+|---|---|---|
+| `modul-1-lewy-1-najnizsza.3mf` | 3 gniazda, otwory boczne po prawej | 156 × 96 × 37 |
+| `modul-1-lewy-2-srednia.3mf` | 2 gniazda | 156 × 64 × 37 |
+| `modul-1-lewy-3-najwyzsza.3mf` | 1 gniazdo E | 156 × 32 × 37 |
+| `modul-2-srodkowy-1-najnizsza.3mf` | 1 gniazdo, otwory boczne po obu stronach | 156 × 96 × 37 |
+| `modul-2-srodkowy-2-srednia.3mf` | 2 gniazda | 156 × 64 × 37 |
+| `modul-2-srodkowy-3-najwyzsza.3mf` | 3 gniazda | 156 × 32 × 37 |
+| `modul-3-prawy-1-najnizsza.3mf` | 3 gniazda, otwory boczne po lewej | 156 × 96 × 37 |
+| `modul-3-prawy-2-srednia.3mf` | 2 gniazda | 156 × 64 × 37 |
+| `modul-3-prawy-3-najwyzsza.3mf` | 1 gniazdo E | 156 × 32 × 37 |
+| `kolki-18szt.3mf` | 16 kołków + 2 zapasowe, stoją pionowo | Ø6 × 30 |
 
-**Dlaczego jeden wydruk, a nie płyty:**
-- **Kolory i tak wychodzą schodkami.** Schodki mają dokładnie 25 mm wysokości, więc zmiana filamentu
-  na wysokości 25 i 50 mm daje każdy poziom w innym kolorze. To **tylko 2 zmiany na moduł**. Przy płytach
-  drukowanych razem AMS zmieniałby kolor na każdej warstwie, a drukowanie ich osobno to 9 wydruków.
-- **Nie ma kołków pionowych** (12 szt. mniej) ani klejenia, więc nic się nie rozjedzie.
-- **Wygląd zostaje:** fazy na stykach płyt są w modelu, więc dalej widać rowki „jak warstwy deski”.
-- **Minus:** jeden wydruk trwa dłużej, a jak się nie uda, traci się cały moduł, a nie jedną płytę.
-  Wersja z płytami dalej jest w plikach (`stl/stojak18-plyty-modul-*.3mf`), gdyby była potrzebna.
+(37 mm = 25 mm płyty + 12 mm oparcia nad nią.)
 
-Uwaga do kolorów: oparcia przedniego rzędu sięgają z = 25…37 mm, więc wyjdą w kolorze środkowego
-schodka. Z przodu i tak chowają się za zapalniczkami.
-
-### Wersja z płyt (alternatywa)
-Każdy moduł jako **3 płyty** drukowane osobno (podstawa, środek i góra) połączone pionowymi
-**kołkami Ø6**.
-
-| Część | Ilość | Gniazda | Wymiar [mm] |
-|---|---|---|---|
-| `podstawa_lewa` | 1 | 3 | 156 × 96 × 25, otwory boczne po prawej |
-| `podstawa_srodkowa` | 1 | 1 | 156 × 96 × 25, otwory boczne po obu stronach |
-| `podstawa_prawa` | 1 | 3 | 156 × 96 × 25, otwory boczne po lewej |
-| `srodek_2` | 3 | 2 | 156 × 64 × 25 |
-| `gora_1_emblemat` | 2 | 1 schodkowe (E) | 156 × 32 × 25 |
-| `gora_3` | 1 | 3 | 156 × 32 × 25 |
-| `kolek` (albo kołek meblowy 6×30) | 16 | — | Ø6 × 30 (12 pionowych + 4 boczne) |
+**Składanie:** kołki wcisnąć do połowy w płytę niższą, nałożyć płytę wyższą. Kołki stoją tylko
+tam, gdzie płyty na siebie zachodzą, więc płyta wyższa da się założyć tylko w jednym położeniu.
+Sprawdziłem w modelu, że kołki wchodzą w otwory obu płyt bez kolizji: część wspólna kołków
+i płyt jest pusta, a przy kołkach przesuniętych o 1 mm (kontrola pozytywna) już nie.
+Otwór ma Ø6,2 na kołek Ø6, a pasowanie **nie jest jeszcze sprawdzone wydrukiem**: jak kołek lata,
+kropla kleju, a jak nie wchodzi, rozwiercić wiertłem 6,5. Zamiast drukowanych można dać bukowe
+kołki meblowe 6×30.
 
 ![Rozstrzelony stojak](zdjecia/render-18szt-rozstrzel.png)
+
+### Wersja w całości (alternatywa): 3 wydruki
+Każdy moduł jednym wydrukiem (156 × 96 × 87 mm), bez kołków pionowych, kolory przez zmianę
+filamentu na wysokości 25 i 50 mm: `stl/stojak18-{1,2,3}-modul-*.3mf`. Mniej składania, ale
+nieudany wydruk to cały moduł do kosza.
+
+![Moduł w całości](zdjecia/render-modul-lewy.png)
 
 **Wersja 9 szt.** (jeden moduł 3-3-3, bez otworów bocznych) dalej jest w pliku: `modul9`,
 `podstawa`, `srodek`, `gora`, a komplet do druku to `stl/stojak-9szt-komplet.3mf`.
@@ -151,8 +150,8 @@ Profil **oszczędny, ale solidny przy gniazdach**. Wartości startowe, do sprawd
 | Gęstość wypełnienia (Sparse infill density) | **8 %** | środek bryły tylko „żeby się trzymał” |
 | Wzór wypełnienia (Sparse infill pattern) | Gyroid | równo podpiera duże blaty przy małej gęstości |
 | Podpory | **brak** | nic nie wymaga |
-| Orientacja | moduł spodem na stół | tak jak się wczyta |
-| Kolory schodków | zmiana filamentu na **25 mm** i **50 mm** | 2 zmiany na moduł |
+| Orientacja | płyta spodem na stół, oparcia do góry | tak jak się wczyta |
+| Kolory schodków | każda płyta w swoim kolorze (druk po płytach) | bez zmian filamentu w trakcie |
 
 **Dlaczego to wystarczy przy gniazdach:** w modelu gniazdo to otwór, a slicer prowadzi pętle ścian
 wokół każdego otworu tak samo jak wokół zewnętrznej krawędzi. Każde gniazdo ma więc ok. 1,3 mm
@@ -174,16 +173,15 @@ z 8 % na 5 % oszczędza już niewiele. Poniżej 5 % duże blaty schodków mogą 
 żebrami wypełnienia (tzw. „pillowing”).
 
 Pliki do Bambu Studio to sama geometria: drukarkę, filament i proces wybierasz po otwarciu.
-Kolejność druku: `stojak18-1-modul-lewy.3mf`, `stojak18-2-modul-srodkowy.3mf` (z kołkami),
-`stojak18-3-modul-prawy.3mf`.
+**Kolejność:** najpierw `kolki-18szt.3mf` i jedna płyta najniższa (żeby sprawdzić, jak kołek siedzi
+w otworze), potem reszta. Szacunek materiału z tabeli dotyczy modułu w całości; po płytach wychodzi
+trochę więcej (dochodzą ściany i warstwy na stykach płyt), dokładnie pokaże slicer.
 
-**Zmiana koloru na wysokości (Bambu Studio):** po pocięciu (Slice) przesuń suwak warstw po prawej
-na wysokość 25,0 mm, kliknij „+” przy suwaku (dodaj zmianę filamentu) i wybierz szpulę z AMS Lite.
-To samo zrób na 50,0 mm. Najlepiej na pierwszej warstwie powyżej 25 mm, sprawdź w podglądzie,
-że granica wypada dokładnie na rowku między schodkami.
+Przy wersji w całości kolory schodków robi się zmianą filamentu na wysokości: po Slice przesuń
+suwak warstw na 25,0 mm, kliknij „+” i wybierz szpulę z AMS Lite, to samo na 50,0 mm.
 
 Pliki 3MF niosą tylko geometrię, bez ustawień procesu: profil wyżej ustawiasz raz w Bambu Studio
-i zapisujesz jako własny (np. „PLA oszczędny 8%”), wtedy przyda się do wszystkich trzech modułów.
+i zapisujesz jako własny (np. „PLA oszczędny 8%”), wtedy przyda się do wszystkich płyt.
 
 ## Jak używać plików
 `cad/stojak.scad`: na górze są zmienne z wymiarami zapalniczki, luzami i układem. Liczby gniazd
@@ -197,9 +195,9 @@ python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R4**: cały stojak na 18 szt., A3, skala 1:2.
+`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R5**: cały stojak na 18 szt., A3, skala 1:2.
 Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z (2:1) z przekrojem pochylonego
-gniazda (warga 6, kąt 10°, szerokość 14,4, oparcie 12 nad płytą), widok izometryczny i listę części (3 moduły + 4 kołki).
+gniazda (warga 6, kąt 10°, szerokość 14,4, oparcie 12 nad płytą), widok izometryczny i listę 7 pozycji (płyty + 16 kołków).
 
 Arkusz wersji 9 szt. (D3D-SZ-01) usunąłem przy przejściu na pochylone gniazda, bo pokazywał
 pionowe. Model wersji 9 szt. dalej działa (`modul9`, `stojak-9szt-komplet.3mf`).
@@ -224,11 +222,11 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [x] Gniazda pochylone 15° z wargą 6 mm (szkic 2026-12-18): próbka trzyma, ale za luźno.
 - [x] Zmiana na 10° + oparcie 12 mm ponad płytę.
 - [x] Próbka `test_gniazdo` (10°, z oparciem): **trzyma idealnie** (2026-12-19).
-- [x] Wersja końcowa: 3 moduły, każdy jednym wydrukiem.
+- [x] Wersja końcowa: druk po płytach, 9 płyt + 16 kołków (`stl/druk-plyty/`), każda płyta osobnym plikiem.
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
-- [ ] Druk 3 modułów i kołków bocznych, sprawdzenie, czy kołki dobrze siedzą (`luz_kolka = 0,2`).
-- [x] Rysunek techniczny (D3D-SZ-02 R4: moduły lite, gniazda 10° z oparciem).
+- [ ] Druk 9 płyt i 16 kołków, sprawdzenie, czy kołki dobrze siedzą (`luz_kolka = 0,2`).
+- [x] Rysunek techniczny (D3D-SZ-02 R5: płyty z kołkami, gniazda 10° z oparciem).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
@@ -238,3 +236,5 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
   się trzyma, ale można ją łatwo wytrącić. Zmiana: 10° i oparcie 12 mm ponad płytę.
 - **2026-12-19, próbka 10° z oparciem 12 mm:** trzyma idealnie. Ta geometria idzie do wszystkich
   18 gniazd. Decyzja: każdy moduł drukowany w całości, kolory schodków przez zmianę filamentu na wysokości.
+- **2026-12-19, decyzja o druku:** po płytach zamiast modułów w całości, bo nieudany wydruk
+  kosztuje wtedy jedną płytę, a nie cały moduł.

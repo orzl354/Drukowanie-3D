@@ -29,6 +29,38 @@ ZESTAWY = {
     "stojak18-3-modul-prawy.3mf": [
         ("modul_prawy.stl", "3 modul prawy", [(50, 80)]),
     ],
+    # DRUK PO PLYTACH: kazda plyta osobnym wydrukiem, wysrodkowana na stole A1 (256 x 256)
+    "druk-plyty/modul-1-lewy-1-najnizsza.3mf": [
+        ("podstawa_lewa.stl", "modul lewy: najnizsza, 3 gniazda, otwory boczne po prawej", [(50, 80.0)]),
+    ],
+    "druk-plyty/modul-1-lewy-2-srednia.3mf": [
+        ("srodek_2.stl", "modul lewy: srednia, 2 gniazda", [(50, 96.0)]),
+    ],
+    "druk-plyty/modul-1-lewy-3-najwyzsza.3mf": [
+        ("gora_1_emblemat.stl", "modul lewy: najwyzsza, 1 gniazdo E", [(50, 112.0)]),
+    ],
+    "druk-plyty/modul-2-srodkowy-1-najnizsza.3mf": [
+        ("podstawa_srodkowa.stl", "modul srodkowy: najnizsza, 1 gniazdo, otwory boczne po obu stronach", [(50, 80.0)]),
+    ],
+    "druk-plyty/modul-2-srodkowy-2-srednia.3mf": [
+        ("srodek_2.stl", "modul srodkowy: srednia, 2 gniazda", [(50, 96.0)]),
+    ],
+    "druk-plyty/modul-2-srodkowy-3-najwyzsza.3mf": [
+        ("gora_3.stl", "modul srodkowy: najwyzsza, 3 gniazda", [(50, 112.0)]),
+    ],
+    "druk-plyty/modul-3-prawy-1-najnizsza.3mf": [
+        ("podstawa_prawa.stl", "modul prawy: najnizsza, 3 gniazda, otwory boczne po lewej", [(50, 80.0)]),
+    ],
+    "druk-plyty/modul-3-prawy-2-srednia.3mf": [
+        ("srodek_2.stl", "modul prawy: srednia, 2 gniazda", [(50, 96.0)]),
+    ],
+    "druk-plyty/modul-3-prawy-3-najwyzsza.3mf": [
+        ("gora_1_emblemat.stl", "modul prawy: najwyzsza, 1 gniazdo E", [(50, 112.0)]),
+    ],
+    # wszystkie kolki naraz: 12 pionowych + 4 boczne + 2 zapasowe
+    "druk-plyty/kolki-18szt.3mf": [
+        ("kolek.stl", "kolek 6x30", [(98 + 15 * i, 105 + 15 * j) for j in range(3) for i in range(6)]),
+    ],
     # wersja z plyt (3 plyty na modul + kolki pionowe)
     "stojak-9szt-komplet.3mf": [
         ("podstawa.stl", "1 podstawa", [(60, 8)]),
@@ -110,6 +142,7 @@ def zapisz(plik_wyj, UKLAD):
             'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
 
     wyj = STL / plik_wyj
+    wyj.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(wyj, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", typy)
         z.writestr("_rels/.rels", rels)

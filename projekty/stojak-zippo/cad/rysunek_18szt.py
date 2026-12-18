@@ -26,11 +26,14 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R4", "2026-12-19", [
-    ("1", "Moduł lewy (3-2-1, E)", "1", "PLA", "modul_lewy.stl"),
-    ("2", "Moduł środkowy (1-2-3)", "1", "PLA", "modul_srodkowy.stl"),
-    ("3", "Moduł prawy (3-2-1, E)", "1", "PLA", "modul_prawy.stl"),
-    ("4", "Kołek Ø6×30", "4", "PLA / buk", "kolek.stl / meblowy"),
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R5", "2026-12-19", [
+    ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
+    ("2", "Podstawa środkowa", "1", "PLA", "podstawa_srodkowa.stl"),
+    ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
+    ("4", "Płyta środkowa", "3", "PLA", "srodek_2.stl"),
+    ("5", "Płyta górna, 1 gn. E", "2", "PLA", "gora_1_emblemat.stl"),
+    ("6", "Płyta górna, 3 gn.", "1", "PLA", "gora_3.stl"),
+    ("7", "Kołek Ø6×30", "16", "PLA / buk", "kolek.stl / meblowy"),
 ])
 
 # ---------------------------------------------------------------------------
@@ -112,6 +115,9 @@ for m, (u, otw_l, otw_p) in enumerate(MODULY):
             yc = (y_prz + y_tyl) / 2
             os_pozioma(tx(cx - gx / 2) - 2, tx(cx + gx / 2) + 2, ty(yc))
             os_pionowa(tx(cx), ty(y_prz) - 2, ty(y_tyl) + 2)
+    # otwory na kołki pionowe (pod płytami - kreskowe)
+    for (x, y) in KOLKI_PS + KOLKI_SG:
+        ax.add_patch(Circle((tx(ox + x), ty(y)), OTW_D / 2 * S, fill=False, lw=CIENKA * 1.1, ls=KRESKA, zorder=4))
     # otwory boczne
     for y in KOLKI_BOK:
         for jest, xb, xk in ((otw_l, ox, ox + OTW_GL), (otw_p, ox + SZER, ox + SZER - OTW_GL)):
@@ -155,11 +161,10 @@ def opis(xg, yg, x_polki, y_polki, s, w_prawo=True):
     tekst(min(x_polki, x2) + 1, y_polki + 0.7, s, ha="left", va="bottom")
 
 
-# otwór boczny (moduł lewy, prawy bok, tylny) - opis i numer kołka
-yb_ = KOLKI_BOK[1]
-opis(tx(SZER - OTW_GL / 2), ty(yb_ + OTW_D / 2), tx(SZER - OTW_GL / 2) + 6, ty(D) + 9,
-     f"otwory boczne Ø{fmt(OTW_D)} gł. {fmt(OTW_GL)}")
-pozycja(tx(SZER) - 24, ty(D) + 16, 4, tx(SZER - 2), ty(yb_))
+r = OTW_D / 2 * S
+k45 = r * math.cos(math.radians(45))
+opis(tx(KOLKI_SG[0][0]) + k45, ty(KOLKI_SG[0][1]) + k45, tx(KOLKI_SG[0][0]) + 8, ty(D) + 9,
+     f"otwory na kołki Ø{fmt(OTW_D)} gł. {fmt(OTW_GL)}")
 
 # ---------------------------------------------------------------------------
 #  SZCZEGÓŁ Z (2:1): przekrój pochylonego gniazda (z przekroju A-A, przód po PRAWEJ)
@@ -229,7 +234,7 @@ SY = 60                       # przekroje: poziom z = 0
 
 
 def przekroj(SX, x_glob, etykieta, poz):
-    """Przekrój modułu litego (jedna część, jedno kreskowanie); poz = numer pozycji modułu."""
+    """poz = numery pozycji (podstawa, środek, góra)."""
     m = int(x_glob // SZER)
     u = MODULY[m][0]
     x = x_glob - m * SZER
@@ -240,21 +245,48 @@ def przekroj(SX, x_glob, etykieta, poz):
     def trafia(cx, w):
         return abs(x - cx) < w / 2
 
-    # obrys: tył od dołu do góry, potem górne krawędzie schodków od tyłu do przodu (z wcięciami
-    # gniazd i oparciami), na każdym uskoku w dół po przedniej ścianie schodka
-    pts = [P(D, 0)]
-    for s in (2, 1, 0):
-        zt = (s + 1) * H
-        y_od = D if s == 2 else (s + 1) * GL
-        pts.append(P(y_od, zt))
-        for i in range(u[s]):                       # w danym przekroju najwyżej jedno gniazdo na schodek
-            cx = gniazdo_x(i, u[s])
-            if trafia(cx, GN_X):
-                pts += [P(s * GL + y, zt + z) for y, z in kieszen_yz(oparcie=trafia(cx, OP_SZ))]
-        pts += [P(s * GL, zt), P(s * GL, s * H)]
-    kreskuj(pts, 45, 2.0)
-    linia(pts + [pts[0]])
-    # styki płyt to tylko rowki z faz - w przekroju widać je jako małe wcięcia, pomijam
+    kolek_ps = any(abs(x - k[0]) < 1e-6 for k in KOLKI_PS)
+    kolek_sg = any(abs(x - k[0]) < 1e-6 for k in KOLKI_SG)
+    plyty = []
+    for s in range(3):                       # płyta s: y od s*GL do D, z od s*H do (s+1)*H
+        y0, zb, zt = s * GL, s * H, (s + 1) * H
+        gora_w = []                          # wcięcia od góry: (y do sortowania, punkty (y, z) malejąco w y)
+        dol_w = []                           # wcięcia od dołu: (yc, szer, głęb)
+
+        def otwor(yc):
+            w, d = OTW_D, OTW_GL
+            return (yc, [(yc + w / 2, zt), (yc + w / 2, zt - d), (yc - w / 2, zt - d), (yc - w / 2, zt)])
+
+        for i in range(u[s]):
+            if trafia(gniazdo_x(i, u[s]), GN_X):
+                op = trafia(gniazdo_x(i, u[s]), OP_SZ)
+                gora_w.append((s * GL + GN_Y0, [(s * GL + y, zt + z) for y, z in kieszen_yz(oparcie=op)]))
+        if s == 0 and kolek_ps:
+            gora_w.append(otwor(Y_TYL))
+        if s == 1 and kolek_ps:
+            dol_w.append((Y_TYL, OTW_D, OTW_GL))
+        if s == 1 and kolek_sg:
+            gora_w.append(otwor(Y_TYL))
+        if s == 2 and kolek_sg:
+            dol_w.append((Y_TYL, OTW_D, OTW_GL))
+        pts = [P(D, zb), P(D, zt)]
+        for _, pkt in sorted(gora_w, key=lambda t: -t[0]):
+            pts += [P(y, z) for y, z in pkt]
+        pts += [P(y0, zt), P(y0, zb)]
+        for yc, w, d in sorted(dol_w):
+            pts += [P(yc - w / 2, zb), P(yc - w / 2, zb + d), P(yc + w / 2, zb + d), P(yc + w / 2, zb)]
+        plyty.append(pts)
+    for pts, kat, odst in zip(plyty, (45, -45, 45), (2.0, 2.0, 1.2)):
+        kreskuj(pts, kat, odst)
+        linia(pts + [pts[0]])
+    # kołek (w przekroju podłużnym bez kreskowania)
+    for jest, zg in ((kolek_ps, H), (kolek_sg, 2 * H)):
+        if jest:
+            z0 = zg - KL / 2
+            kol = [P(Y_TYL + KD / 2, z0), P(Y_TYL + KD / 2, z0 + KL), P(Y_TYL - KD / 2, z0 + KL), P(Y_TYL - KD / 2, z0)]
+            ax.add_patch(Polygon(kol, closed=True, facecolor="white", edgecolor="k", lw=GRUBA, zorder=4))
+            os_pionowa(P(Y_TYL, 0)[0], SY + z0 * S - 2, SY + (z0 + KL) * S + 2)
+            pozycja(SX - 9, SY + (zg + 14) * S, 7, P(Y_TYL, 0)[0], SY + (zg + 4) * S)
     for s in range(3):
         for i in range(u[s]):
             if trafia(gniazdo_x(i, u[s]), GN_X):       # oś pochylonego gniazda
@@ -266,13 +298,18 @@ def przekroj(SX, x_glob, etykieta, poz):
                     zc = P(GN_Y0, H - 5)
                     ax.add_patch(Circle(zc, 9, fill=False, lw=CIENKA, zorder=5))
                     tekst(zc[0] - 2, zc[1] - 12, "Z", fs=FS * 1.1, weight="bold")
-    pozycja(P(0, 0)[0] + 9, SY + 30 * S, poz, P(GL * 1.5, 0)[0], SY + 30 * S)
-    tekst(SX + D * S / 2, SY + (3 * H + OP_H) * S + 8, f"{etykieta}-{etykieta}", fs=FS * 1.1, weight="bold")
+    # numery pozycji płyt, po prawej
+    xb = P(0, 0)[0] + 9
+    for s, nr in enumerate(poz):
+        yc = s * GL + (GL * 0.25 if s == 0 else GL * 0.15)
+        pozycja(xb, SY + (s * H + 12.5) * S + (s - 1) * 2, nr, P(yc, 0)[0] if s else P(4, 0)[0],
+                SY + (s * H + 12.5) * S)
+    tekst(SX + D * S / 2, SY + 3 * H * S + 10, f"{etykieta}-{etykieta}", fs=FS * 1.1, weight="bold")
     return P
 
 
-PA = przekroj(45, XA, "A", 1)
-przekroj(140, XB, "B", 2)
+PA = przekroj(45, XA, "A", (1, 4, 5))
+przekroj(140, XB, "B", (2, 4, 6))
 wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 
 # ---------------------------------------------------------------------------
@@ -285,10 +322,10 @@ uwagi = [
     f"    rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
     f"3. Gniazdo {fmt(GN_X)}×{fmt(GN_Y)}, R{fmt(GN_R)}, faza {fmt(FG)}×45°, pochylone {fmt(par('kat_pochylenia'))}°;",
     f"    oparcie {fmt(OP_SZ)}×{fmt(OP_GR)}, {fmt(OP_H)} nad płytą (szczegół Z).",
-    f"4. Otwory boczne y = {fmt(KOLKI_BOK[0])} i {fmt(KOLKI_BOK[1])}, z = {fmt(H / 2)} (łączą moduły).",
+    f"4. Kołki: y = {fmt(Y_TYL)} od przodu; otwory boczne y = {fmt(KOLKI_BOK[0])} i {fmt(KOLKI_BOK[1])}.",
     f"5. E = gniazdo schodkowe na wypukły wzór: dolne {fmt(EMB_Z)} mm {fmt(GN_X)}×{fmt(GN_Y)},",
     f"    wyżej {fmt(EMB_X)}×{fmt(EMB_Y)} (wymiar wzoru do pomiaru).",
-    "6. Moduł = 1 wydruk, bez podpór; kolor schodka: zmiana filamentu na 25 i 50 mm.",
+    "6. Każda płyta osobnym wydrukiem, bez podpór, spodem do stołu.",
 ]
 for i, s in enumerate(uwagi):
     tekst(294, 140 - i * 4.0, s, fs=FS_MALE * 0.9, ha="left", weight="bold" if i == 0 else "normal")
