@@ -71,6 +71,24 @@ def sciana_y(yp, z):
     return GN_Y0 + yp * math.cos(KAT) + zp * math.sin(KAT)
 
 
+def pkt_gniazda(yp, zp):
+    """Punkt w układzie zapalniczki (y' w poprzek, z' wzdłuż osi, od środka dna) -> (y, z) schodka."""
+    return (GN_Y0 + yp * math.cos(KAT) + zp * math.sin(KAT), GN_Z0 - yp * math.sin(KAT) + zp * math.cos(KAT))
+
+
+def kieszen_yz_E(faza=None, oparcie=True):
+    """Gniazdo schodkowe E w przekroju: dolne EMB_Z mm o zwykłej szerokości, wyżej szersze."""
+    f = FG if faza is None else faza
+    ge, gn = EMB_Y, GN_Y
+    if oparcie:
+        tyl = [(sciana_y(ge / 2 + OP_GR, 0), 0), (sciana_y(ge / 2 + OP_GR, OP_H), OP_H), (sciana_y(ge / 2, OP_H), OP_H)]
+    else:
+        tyl = [(sciana_y(ge / 2, 0) + f, 0), (sciana_y(ge / 2, -f), -f)]
+    return tyl + [pkt_gniazda(ge / 2, EMB_Z), pkt_gniazda(gn / 2, EMB_Z), pkt_gniazda(gn / 2, 0),
+                  pkt_gniazda(-gn / 2, 0), pkt_gniazda(-gn / 2, EMB_Z), pkt_gniazda(-ge / 2, EMB_Z),
+                  (sciana_y(-ge / 2, -f), -f), (sciana_y(-ge / 2, 0) - f, 0)]
+
+
 def kieszen_yz(gw=None, faza=None, oparcie=False):
     """Obrys kieszeni w przekroju (y od przodu schodka, z od góry płyty, w dół ujemne),
     punkty w kolejności MALEJĄCEGO y: tył -> dno -> przód (z fazą).
@@ -89,6 +107,17 @@ def kieszen_yz(gw=None, faza=None, oparcie=False):
 
 
 SZER = KOL * POD
+# piramida: płyty zwężają się ku górze (szerokość zależy od liczby gniazd w rzędzie)
+PIRAMIDA = "piramida      = true" in scad
+BOK_PIR = par("bok_piramidy")
+
+
+def szer_plyty(n):
+    return min(SZER, (n - 1) * POD + max(GN_X, EMB_X) + 2 * BOK_PIR) if PIRAMIDA else SZER
+
+
+def x0_plyty(n):
+    return (SZER - szer_plyty(n)) / 2
 Y_TYL = 2.5 * GL
 KOLKI_PS = [((i + 0.5) * POD, Y_TYL) for i in (0, KOL - 1)]        # podstawa-środek
 KOLKI_SG = [(i * POD, Y_TYL) for i in range(1, KOL)]                # środek-góra

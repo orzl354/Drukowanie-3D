@@ -137,7 +137,15 @@ kolki_bok  = [1.5 * glebokosc, 2.5 * glebokosc];
 
 // Liczba gniazd na schodkach [przod, srodek, tyl]
 uklad_A = [3, 2, 1];    // modul lewy i prawy
-uklad_B = [1, 2, 3];    // modul srodkowy
+uklad_B = [3, 2, 1];    // modul srodkowy (2026-12-19: tez piramida 3-2-1, szkic "trojkat")
+// do 2026-12-19 modul srodkowy byl odwrocony: [1, 2, 3]
+
+// PIRAMIDA (szkic Tomka 2026-12-19): plyty zwezaja sie ku gorze - kazda tylko tak szeroka,
+// jak trzeba pod jej rzad gniazd + boki na kolki. Mniej filamentu, z przodu wyglada jak trojkat.
+piramida      = true;
+bok_piramidy  = 16;     // ile plyty zostaje z boku skrajnego gniazda (zmiesci kolek obok gniazda)
+function szer_plyty(n) = piramida ? min(szer, (n - 1) * podzialka + max(gn_x, gn_emb_x) + 2 * bok_piramidy) : szer;
+function x0_plyty(n)   = (szer - szer_plyty(n)) / 2;
 uklad_9 = [3, 3, 3];    // dawna wersja na 9 szt.
 
 // Srodek gniazda nr i w rzedzie o n gniazdach: rzad zawsze wycentrowany na module.
@@ -149,6 +157,12 @@ function kolizja_sg(n) = max([for (k = kolki_sg, i = [0 : n - 1])
     abs(k[0] - gniazdo_x(i, n)) < gn_x / 2 + faza_gniazda + otw_d / 2 + 1 ? 1 : 0]) == 1;
 for (u = [uklad_A, uklad_B, uklad_9])
     assert(!kolizja_sg(u[2]), str("Kolek srodek-gora trafia w gniazdo gornego schodka: ", u));
+// piramida: kolki (z zapasem na scianke 2 mm) musza byc w obrysie wezszej plyty, na ktorej siedza
+function w_plycie(x, n) = x - otw_d / 2 - 2 >= x0_plyty(n) && x + otw_d / 2 + 2 <= x0_plyty(n) + szer_plyty(n);
+for (u = [uklad_A, uklad_B, uklad_9]) {
+    for (k = kolki_ps) assert(w_plycie(k[0], u[1]), str("Kolek podstawa-srodek wychodzi poza plyte srodkowa: ", u));
+    for (k = kolki_sg) assert(w_plycie(k[0], u[2]), str("Kolek srodek-gora wychodzi poza plyte gorna: ", u));
+}
 
 assert(gn_x + 2 * 1.2 <= podzialka, "Za mala podzialka - scianka miedzy gniazdami < 1.2 mm");
 assert(gn_gl_max + 1.2 * 3 <= plyta_h, "Za glebokie gniazdo - za cienkie dno plyty");
@@ -284,7 +298,7 @@ module podstawa(n = 3, otw_l = false, otw_p = false, kolki = true) {
 module srodek(n = 3, kolki = true) {
     y0 = glebokosc;
     difference() {
-        union() { plyta(szer, 2 * glebokosc, plyta_h); rzad_oparc(1, y0, plyta_h, n); }
+        union() { translate([x0_plyty(n), 0, 0]) plyta(szer_plyty(n), 2 * glebokosc, plyta_h); rzad_oparc(1, y0, plyta_h, n); }
         rzad_gniazd(1, y0, plyta_h, n);
         if (kolki) for (p = kolki_ps) otwor_pion(p, y0, plyta_h, false);
         if (kolki) for (p = kolki_sg) otwor_pion(p, y0, plyta_h, true);
@@ -295,7 +309,7 @@ module srodek(n = 3, kolki = true) {
 module gora(n = 3, emb = false, kolki = true) {
     y0 = 2 * glebokosc;
     difference() {
-        union() { plyta(szer, glebokosc, plyta_h); rzad_oparc(2, y0, plyta_h, n, emb); }
+        union() { translate([x0_plyty(n), 0, 0]) plyta(szer_plyty(n), glebokosc, plyta_h); rzad_oparc(2, y0, plyta_h, n, emb); }
         rzad_gniazd(2, y0, plyta_h, n, emb);
         if (kolki) for (p = kolki_sg) otwor_pion(p, y0, plyta_h, false);
     }

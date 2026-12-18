@@ -26,13 +26,13 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R6", "2026-12-19", [
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R7", "2026-12-19", [
     ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
     ("2", "Podstawa środkowa", "1", "PLA", "podstawa_srodkowa.stl"),
     ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
     ("4", "Płyta środkowa", "3", "PLA", "srodek_2.stl"),
     ("5", "Płyta górna, 1 gn. E", "2", "PLA", "gora_1_emblemat.stl"),
-    ("6", "Płyta górna, 3 gn.", "1", "PLA", "gora_3.stl"),
+    ("6", "Płyta górna, 1 gn.", "1", "PLA", "gora_1.stl"),
     ("7", f"Kołek Ø{fmt(KD)}×{fmt(KL)}", "16", "PLA / buk", "kolek.stl / meblowy przycięty"),
 ])
 
@@ -43,7 +43,7 @@ ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R6"
 # ---------------------------------------------------------------------------
 FX, FY = 48, 222              # widok z przodu: punkt x=0, z=0 stojaka
 TX, TY = FX, 150              # widok z góry:   punkt x=0, y=0 (przód na dole)
-XA = 0.5 * POD                # płaszczyzna A-A: oś lewej kolumny modułu lewego
+XA = 0.5 * SZER               # płaszczyzna A-A: oś modułu lewego (gniazda dolne i górne E)
 XB = SZER + POD               # płaszczyzna B-B: moduł środkowy, x = 52 (rząd 2-gniazdowy i kołek)
 
 
@@ -59,8 +59,9 @@ def ty(y): return TY + y * S
 for m, (u, _, _) in enumerate(MODULY):
     ox = m * SZER
     for s in range(3):
-        linia([(fx(ox), fz(s * H)), (fx(ox + SZER), fz(s * H)), (fx(ox + SZER), fz((s + 1) * H)),
-               (fx(ox), fz((s + 1) * H)), (fx(ox), fz(s * H))])
+        xa_, xb_ = ox + x0_plyty(u[s]), ox + x0_plyty(u[s]) + szer_plyty(u[s])
+        linia([(fx(xa_), fz(s * H)), (fx(xb_), fz(s * H)), (fx(xb_), fz((s + 1) * H)),
+               (fx(xa_), fz((s + 1) * H)), (fx(xa_), fz(s * H))])
         zt = (s + 1) * H
         for i in range(u[s]):
             cx = ox + gniazdo_x(i, u[s])
@@ -89,9 +90,8 @@ pozycja(fx(WT) + 16, fz(0) - 6, 3, fx(WT - 12), fz(4))
 # ---------------------------------------------------------------------------
 for m, (u, otw_l, otw_p) in enumerate(MODULY):
     ox = m * SZER
-    linia(zaokr_prost(tx(ox), ty(0), SZER * S, D * S, R_PL * S))
-    for s in (1, 2):
-        linia([(tx(ox), ty(s * GL)), (tx(ox + SZER), ty(s * GL))])
+    for s in range(3):                  # obrys każdej płyty (piramida: coraz węższe)
+        linia(zaokr_prost(tx(ox + x0_plyty(u[s])), ty(s * GL), szer_plyty(u[s]) * S, (D - s * GL) * S, R_PL * S))
     for s in range(3):
         for i in range(u[s]):
             cx = ox + gniazdo_x(i, u[s])
@@ -246,8 +246,12 @@ def przekroj(SX, x_glob, etykieta, poz):
 
     kolek_ps = any(abs(x - k[0]) < 1e-6 for k in KOLKI_PS)
     kolek_sg = any(abs(x - k[0]) < 1e-6 for k in KOLKI_SG)
+    jest_plyta = [x0_plyty(u[s]) < x < x0_plyty(u[s]) + szer_plyty(u[s]) for s in range(3)]
     plyty = []
     for s in range(3):                       # płyta s: y od s*GL do D, z od s*H do (s+1)*H
+        if not jest_plyta[s]:
+            plyty.append(None)
+            continue
         y0, zb, zt = s * GL, s * H, (s + 1) * H
         gora_w = []                          # wcięcia od góry: (y do sortowania, punkty (y, z) malejąco w y)
         dol_w = []                           # wcięcia od dołu: (yc, szer, głęb)
@@ -259,7 +263,9 @@ def przekroj(SX, x_glob, etykieta, poz):
         for i in range(u[s]):
             if trafia(gniazdo_x(i, u[s]), GN_X):
                 op = trafia(gniazdo_x(i, u[s]), OP_SZ)
-                gora_w.append((s * GL + GN_Y0, [(s * GL + y, zt + z) for y, z in kieszen_yz(oparcie=op)]))
+                emb = s == 2 and u is UA
+                kie = kieszen_yz_E(oparcie=op) if emb else kieszen_yz(oparcie=op)
+                gora_w.append((s * GL + GN_Y0, [(s * GL + y, zt + z) for y, z in kie]))
         if s == 0 and kolek_ps:
             gora_w.append(otwor(Y_TYL))
         if s == 1 and kolek_ps:
@@ -276,6 +282,8 @@ def przekroj(SX, x_glob, etykieta, poz):
             pts += [P(yc - w / 2, zb), P(yc - w / 2, zb + d), P(yc + w / 2, zb + d), P(yc + w / 2, zb)]
         plyty.append(pts)
     for pts, kat, odst in zip(plyty, (45, -45, 45), (2.0, 2.0, 1.2)):
+        if pts is None:
+            continue
         kreskuj(pts, kat, odst)
         linia(pts + [pts[0]])
     # kołek (w przekroju podłużnym bez kreskowania)
@@ -300,6 +308,8 @@ def przekroj(SX, x_glob, etykieta, poz):
     # numery pozycji płyt, po prawej
     xb = P(0, 0)[0] + 9
     for s, nr in enumerate(poz):
+        if not jest_plyta[s]:
+            continue
         yc = s * GL + (GL * 0.25 if s == 0 else GL * 0.15)
         pozycja(xb, SY + (s * H + 12.5) * S + (s - 1) * 2, nr, P(yc, 0)[0] if s else P(4, 0)[0],
                 SY + (s * H + 12.5) * S)
@@ -317,8 +327,8 @@ wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 uwagi = [
     "UWAGI:",
     f"1. Niewymiarowane fazy krawędzi płyt {fmt(F_PL)}×45°, krawędzie pionowe R{fmt(R_PL)}.",
-    f"2. Rzędy gniazd wycentrowane na module, rozstaw {fmt(POD)};",
-    f"    rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
+    f"2. Piramida: płyty {fmt(szer_plyty(3))} / {fmt(szer_plyty(2))} / {fmt(szer_plyty(1))} szer., wycentrowane;",
+    f"    gniazda co {fmt(POD)}, rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
     f"3. Gniazdo {fmt(GN_X)}×{fmt(GN_Y)}, R{fmt(GN_R)}, faza {fmt(FG)}×45°, pochylone {fmt(par('kat_pochylenia'))}°;",
     f"    oparcie {fmt(OP_SZ)}×{fmt(OP_GR)}, {fmt(OP_H)} nad płytą (szczegół Z).",
     f"4. Kołki: y = {fmt(Y_TYL)} od przodu; otwory boczne y = {fmt(KOLKI_BOK[0])} i {fmt(KOLKI_BOK[1])}.",

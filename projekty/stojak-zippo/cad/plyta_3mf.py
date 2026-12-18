@@ -29,39 +29,23 @@ ZESTAWY = {
     "stojak18-3-modul-prawy.3mf": [
         ("modul_prawy.stl", "3 modul prawy", [(50, 80)]),
     ],
-    # DRUK PO PLYTACH (stl/DO-DRUKU): kazda plyta osobnym wydrukiem, wysrodkowana na stole A1,
-    # numery = kolejnosc druku; plyty z gniazdem E czekaja na pomiar wzoru
-    "DO-DRUKU/1-drukuj-teraz/05-modul-lewy-najnizsza.3mf": [
-        ("podstawa_lewa.stl", "modul lewy: najnizsza, 3 gniazda, otwory boczne po prawej", [(50, 80.0)]),
-    ],
-    "DO-DRUKU/1-drukuj-teraz/06-modul-lewy-srednia.3mf": [
-        ("srodek_2.stl", "modul lewy: srednia, 2 gniazda", [(50, 96.0)]),
-    ],
-    "DO-DRUKU/2-po-pomiarze-wzoru/09-modul-lewy-najwyzsza-E.3mf": [
-        ("gora_1_emblemat.stl", "modul lewy: najwyzsza, 1 gniazdo E", [(50, 112.0)]),
-    ],
-    "DO-DRUKU/1-drukuj-teraz/02-modul-srodkowy-najnizsza.3mf": [
-        ("podstawa_srodkowa.stl", "modul srodkowy: najnizsza, 1 gniazdo, otwory boczne po obu stronach", [(50, 80.0)]),
-    ],
-    "DO-DRUKU/1-drukuj-teraz/03-modul-srodkowy-srednia.3mf": [
-        ("srodek_2.stl", "modul srodkowy: srednia, 2 gniazda", [(50, 96.0)]),
-    ],
-    "DO-DRUKU/1-drukuj-teraz/04-modul-srodkowy-najwyzsza.3mf": [
-        ("gora_3.stl", "modul srodkowy: najwyzsza, 3 gniazda", [(50, 112.0)]),
-    ],
-    "DO-DRUKU/1-drukuj-teraz/07-modul-prawy-najnizsza.3mf": [
-        ("podstawa_prawa.stl", "modul prawy: najnizsza, 3 gniazda, otwory boczne po lewej", [(50, 80.0)]),
-    ],
-    "DO-DRUKU/1-drukuj-teraz/08-modul-prawy-srednia.3mf": [
-        ("srodek_2.stl", "modul prawy: srednia, 2 gniazda", [(50, 96.0)]),
-    ],
-    "DO-DRUKU/2-po-pomiarze-wzoru/10-modul-prawy-najwyzsza-E.3mf": [
-        ("gora_1_emblemat.stl", "modul prawy: najwyzsza, 1 gniazdo E", [(50, 112.0)]),
-    ],
-    # wszystkie kolki naraz: 12 pionowych + 4 boczne + 2 zapasowe
-    "DO-DRUKU/1-drukuj-teraz/01-kolki-18szt.3mf": [
-        ("kolek.stl", "kolek 6x30", [(98 + 15 * i, 105 + 15 * j) for j in range(3) for i in range(6)]),
-    ],
+    # DRUK PO PLYTACH (stl/DO-DRUKU): folder na kazdy modul, w nim 4 pliki - 3 plyty + kolki.
+    # Kazda plyta wysrodkowana na stole A1. Plyty z gniazdem E czekaja na pomiar wzoru.
+    "DO-DRUKU/modul-1-lewy/1-najnizsza.3mf": [("podstawa_lewa.stl", "modul-1-lewy: najnizsza", [(50, 80)])],
+    "DO-DRUKU/modul-1-lewy/2-srednia.3mf": [("srodek_2.stl", "modul-1-lewy: srednia", [(66, 96)])],
+    "DO-DRUKU/modul-1-lewy/3-najwyzsza-E-po-pomiarze-wzoru.3mf": [("gora_1_emblemat.stl", "modul-1-lewy: najwyzsza", [(92, 112)])],
+    # 4 pionowe + 1 zapasowy
+    "DO-DRUKU/modul-1-lewy/4-kolki-5szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113)])],
+    "DO-DRUKU/modul-2-srodkowy/1-najnizsza.3mf": [("podstawa_srodkowa.stl", "modul-2-srodkowy: najnizsza", [(50, 80)])],
+    "DO-DRUKU/modul-2-srodkowy/2-srednia.3mf": [("srodek_2.stl", "modul-2-srodkowy: srednia", [(66, 96)])],
+    "DO-DRUKU/modul-2-srodkowy/3-najwyzsza.3mf": [("gora_1.stl", "modul-2-srodkowy: najwyzsza", [(92, 112)])],
+    # 4 pionowe + 4 boczne laczace moduly + 1 zapasowy
+    "DO-DRUKU/modul-2-srodkowy/4-kolki-9szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113), (110, 128), (125, 128), (140, 128), (155, 128)])],
+    "DO-DRUKU/modul-3-prawy/1-najnizsza.3mf": [("podstawa_prawa.stl", "modul-3-prawy: najnizsza", [(50, 80)])],
+    "DO-DRUKU/modul-3-prawy/2-srednia.3mf": [("srodek_2.stl", "modul-3-prawy: srednia", [(66, 96)])],
+    "DO-DRUKU/modul-3-prawy/3-najwyzsza-E-po-pomiarze-wzoru.3mf": [("gora_1_emblemat.stl", "modul-3-prawy: najwyzsza", [(92, 112)])],
+    # 4 pionowe + 1 zapasowy
+    "DO-DRUKU/modul-3-prawy/4-kolki-5szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113)])],
     # wersja z plyt (3 plyty na modul + kolki pionowe)
     "stojak-9szt-komplet.3mf": [
         ("podstawa.stl", "1 podstawa", [(60, 8)]),

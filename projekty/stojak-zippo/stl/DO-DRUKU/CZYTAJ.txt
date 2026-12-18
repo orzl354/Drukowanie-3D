@@ -1,20 +1,25 @@
-STOJAK NA 18 ZAPALNICZEK ZIPPO - CO DRUKOWAC
+STOJAK NA 18 ZAPALNICZEK ZIPPO - CO DRUKOWAC (piramidy, schodek 15 mm)
 
-1-drukuj-teraz/          -> drukuj po kolei, numer = kolejnosc
-2-po-pomiarze-wzoru/     -> 2 plyty z gniazdem E na zapalniczki z wypuklym wzorem.
-                            Najpierw zmierz grubosc zapalniczki ze wzorem i podaj,
-                            gniazdo jest teraz na zgadywane 16 mm.
+3 foldery = 3 moduly (od lewej: lewy - srodkowy - prawy).
+W kazdym folderze 4 pliki:
+  1-najnizsza.3mf   plyta 156 x 96, 3 gniazda
+  2-srednia.3mf     plyta 124 x 64, 2 gniazda
+  3-najwyzsza...    plyta  72 x 32, 1 gniazdo
+  4-kolki-...       kolki 6 x 20 do tego modulu
+
+UWAGA: w module lewym i prawym najwyzsza plyta ma gniazdo E na zapalniczke
+z wypuklym wzorem ("3-najwyzsza-E-po-pomiarze-wzoru"). Jest na zgadywane 16 mm.
+Najpierw zmierz grubosc tej zapalniczki w miejscu wzoru, reszte drukuj smialo.
 
 USTAWIENIA (Bambu Studio):
   drukarka A1, filament PLA, proces 0.20 mm
   Wytrzymalosc: 3 sciany, 5 gornych warstw, 3 dolne, wypelnienie 8% Gyroid
   bez podpor, plyta lezy spodem na stole tak jak sie wczyta
 
-PO 01 i 02 SPRAWDZ: czy kolek wchodzi w otwor plyty 02.
-  lata    -> kropla kleju
+ZACZNIJ OD: kolki + 1-najnizsza modulu srodkowego -> sprawdz kolek w otworze.
+  lata      -> kropla kleju
   za ciasno -> rozwierc otwor wiertlem 6,5
 
 SKLADANIE: kolek do polowy w plyte nizsza, nakladasz plyte wyzsza.
-  2 kolki miedzy kazdymi poziomami, 4 kolki laczace moduly bokiem.
-  Kolki maja 6 x 20 mm (meblowe 6 x 30 trzeba przyciac na 20).
-  Kolejnosc modulow od lewej: lewy - srodkowy - prawy.
+  Po 2 kolki miedzy poziomami. 4 kolki boczne (w folderze srodkowym)
+  lacza podstawy modulow. Plyty da sie zalozyc tylko w jednym polozeniu.
