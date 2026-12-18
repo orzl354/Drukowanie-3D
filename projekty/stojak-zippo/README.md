@@ -140,16 +140,38 @@ bez obciążeń i bez temperatury, więc PETG/ASA nie mają sensu.
 PLA Wood ma w sobie włókna drewna. **Do sprawdzenia na mojej A1 z dyszą 0.4**, czy się nie zapycha.
 
 ## Ustawienia druku
-Wartości startowe, **do sprawdzenia w Bambu Studio / na wydruku**:
+Profil **oszczędny, ale solidny przy gniazdach**. Wartości startowe, do sprawdzenia w Bambu Studio:
 
-| | |
-|---|---|
-| Warstwa | 0.2 mm |
-| Wypełnienie | 10–15 % gyroid (stojak nic nie dźwiga, a bryły są duże) |
-| Ścianki (perymetry) | 3 |
-| Orientacja na stole | moduł spodem na stół, gniazda do góry; kołki pionowo |
-| Podpory | **brak** |
-| Kolory schodków | zmiana filamentu na wysokości **25 mm** i **50 mm** |
+| Bambu Studio → Proces → Wytrzymałość (Strength) | Wartość | Po co |
+|---|---|---|
+| Warstwa | 0.2 mm | ładne schodki i rowki, bez przesady z czasem |
+| Pętle ścian (Wall loops) | **3** (ok. 1,3 mm) | ściany idą też wokół każdego gniazda i oparcia |
+| Górne warstwy (Top shell layers) | **5** (1,0 mm) | pełne dno gniazd i gładkie blaty schodków bez prześwitów |
+| Dolne warstwy (Bottom shell layers) | 3 | spód nic nie dźwiga |
+| Gęstość wypełnienia (Sparse infill density) | **8 %** | środek bryły tylko „żeby się trzymał” |
+| Wzór wypełnienia (Sparse infill pattern) | Gyroid | równo podpiera duże blaty przy małej gęstości |
+| Podpory | **brak** | nic nie wymaga |
+| Orientacja | moduł spodem na stół | tak jak się wczyta |
+| Kolory schodków | zmiana filamentu na **25 mm** i **50 mm** | 2 zmiany na moduł |
+
+**Dlaczego to wystarczy przy gniazdach:** w modelu gniazdo to otwór, a slicer prowadzi pętle ścian
+wokół każdego otworu tak samo jak wokół zewnętrznej krawędzi. Każde gniazdo ma więc ok. 1,3 mm
+litych ścian, dno z 5 pełnych warstw, a oparcie (4 mm) jest prawie w całości ścianami. Rzadkie jest
+tylko wnętrze schodków, którego nikt nie widzi i które nic nie dźwiga.
+
+**Szacunek materiału** (liczony z powierzchni i objętości siatki, przybliżony, dokładnie policzy slicer):
+
+| Ustawienia | Na moduł | Cały stojak |
+|---|---|---|
+| domyślne Bambu (2 ściany, 15 %) | ok. 205 g | ok. 615 g |
+| 4 ściany, 8 % | ok. 190 g | ok. 570 g |
+| **3 ściany, 5 górnych warstw, 8 %** (zalecane) | **ok. 165 g** | **ok. 500 g** |
+| 3 ściany, 5 % (minimum) | ok. 145 g | ok. 430 g |
+
+Przy takiej bryle większość materiału idzie w ściany i warstwy wierzchnie, nie w wypełnienie.
+Dlatego 4 ściany przy 8 % dają prawie tyle co ustawienia domyślne, a zejście z wypełnieniem
+z 8 % na 5 % oszczędza już niewiele. Poniżej 5 % duże blaty schodków mogą się zapadać między
+żebrami wypełnienia (tzw. „pillowing”).
 
 Pliki do Bambu Studio to sama geometria: drukarkę, filament i proces wybierasz po otwarciu.
 Kolejność druku: `stojak18-1-modul-lewy.3mf`, `stojak18-2-modul-srodkowy.3mf` (z kołkami),
@@ -160,7 +182,8 @@ na wysokość 25,0 mm, kliknij „+” przy suwaku (dodaj zmianę filamentu) i w
 To samo zrób na 50,0 mm. Najlepiej na pierwszej warstwie powyżej 25 mm, sprawdź w podglądzie,
 że granica wypada dokładnie na rowku między schodkami.
 
-Ile pójdzie filamentu i ile to potrwa, poda slicer.
+Pliki 3MF niosą tylko geometrię, bez ustawień procesu: profil wyżej ustawiasz raz w Bambu Studio
+i zapisujesz jako własny (np. „PLA oszczędny 8%”), wtedy przyda się do wszystkich trzech modułów.
 
 ## Jak używać plików
 `cad/stojak.scad`: na górze są zmienne z wymiarami zapalniczki, luzami i układem. Liczby gniazd
