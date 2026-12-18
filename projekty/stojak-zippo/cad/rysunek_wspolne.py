@@ -118,6 +118,15 @@ def szer_plyty(n):
 
 def x0_plyty(n):
     return (SZER - szer_plyty(n)) / 2
+
+
+def szer_mod(u, s):
+    """Jak w SCAD: płyta s nie węższa od tych, które na niej leżą."""
+    return max(szer_plyty(u[k]) for k in range(s, 3))
+
+
+def x0_mod(u, s):
+    return (SZER - szer_mod(u, s)) / 2
 Y_TYL = 2.5 * GL
 KOLKI_PS = [((i + 0.5) * POD, Y_TYL) for i in (0, KOL - 1)]        # podstawa-środek
 KOLKI_SG = [(i * POD, Y_TYL) for i in range(1, KOL)]                # środek-góra

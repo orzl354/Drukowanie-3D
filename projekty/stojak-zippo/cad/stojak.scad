@@ -137,7 +137,7 @@ kolki_bok  = [1.5 * glebokosc, 2.5 * glebokosc];
 
 // Liczba gniazd na schodkach [przod, srodek, tyl]
 uklad_A = [3, 2, 1];    // modul lewy i prawy
-uklad_B = [3, 2, 1];    // modul srodkowy (2026-12-19: tez piramida 3-2-1, szkic "trojkat")
+uklad_B = [1, 2, 3];    // modul srodkowy: ODWROCONA piramida 1-2-3 (2026-12-19, prosba Tomka)
 // do 2026-12-19 modul srodkowy byl odwrocony: [1, 2, 3]
 
 // PIRAMIDA (szkic Tomka 2026-12-19): plyty zwezaja sie ku gorze - kazda tylko tak szeroka,
@@ -146,6 +146,11 @@ piramida      = true;
 bok_piramidy  = 16;     // ile plyty zostaje z boku skrajnego gniazda (zmiesci kolek obok gniazda)
 function szer_plyty(n) = piramida ? min(szer, (n - 1) * podzialka + max(gn_x, gn_emb_x) + 2 * bok_piramidy) : szer;
 function x0_plyty(n)   = (szer - szer_plyty(n)) / 2;
+// Szerokosc plyty s w module o ukladzie u: plyta nigdy nie jest wezsza od tej, ktora na niej lezy.
+// Piramida 3-2-1 -> 156 / 124 / 72; odwrocona 1-2-3 -> 156 / 156 / 156 (gorna z 3 gniazdami ma pelna
+// szerokosc, wiec srednia pod nia tez, inaczej gorna wisialaby w powietrzu).
+function szer_mod(u, s) = max([for (k = [s : 2]) szer_plyty(u[k])]);
+function x0_mod(u, s)   = (szer - szer_mod(u, s)) / 2;
 uklad_9 = [3, 3, 3];    // dawna wersja na 9 szt.
 
 // Srodek gniazda nr i w rzedzie o n gniazdach: rzad zawsze wycentrowany na module.
@@ -158,10 +163,10 @@ function kolizja_sg(n) = max([for (k = kolki_sg, i = [0 : n - 1])
 for (u = [uklad_A, uklad_B, uklad_9])
     assert(!kolizja_sg(u[2]), str("Kolek srodek-gora trafia w gniazdo gornego schodka: ", u));
 // piramida: kolki (z zapasem na scianke 2 mm) musza byc w obrysie wezszej plyty, na ktorej siedza
-function w_plycie(x, n) = x - otw_d / 2 - 2 >= x0_plyty(n) && x + otw_d / 2 + 2 <= x0_plyty(n) + szer_plyty(n);
+function w_plycie(x, u, s) = x - otw_d / 2 - 2 >= x0_mod(u, s) && x + otw_d / 2 + 2 <= x0_mod(u, s) + szer_mod(u, s);
 for (u = [uklad_A, uklad_B, uklad_9]) {
-    for (k = kolki_ps) assert(w_plycie(k[0], u[1]), str("Kolek podstawa-srodek wychodzi poza plyte srodkowa: ", u));
-    for (k = kolki_sg) assert(w_plycie(k[0], u[2]), str("Kolek srodek-gora wychodzi poza plyte gorna: ", u));
+    for (k = kolki_ps) assert(w_plycie(k[0], u, 1), str("Kolek podstawa-srodek wychodzi poza plyte srodkowa: ", u));
+    for (k = kolki_sg) assert(w_plycie(k[0], u, 2), str("Kolek srodek-gora wychodzi poza plyte gorna: ", u));
 }
 
 assert(gn_x + 2 * 1.2 <= podzialka, "Za mala podzialka - scianka miedzy gniazdami < 1.2 mm");
@@ -295,10 +300,11 @@ module podstawa(n = 3, otw_l = false, otw_p = false, kolki = true) {
 }
 
 // SRODEK: 2 schodki glebokosci, lezy na tylnej czesci podstawy
-module srodek(n = 3, kolki = true) {
+module srodek(n = 3, kolki = true, w = undef) {
+    w_ = is_undef(w) ? szer_plyty(n) : w;    // szerokosc plyty (domyslnie wg liczby gniazd)
     y0 = glebokosc;
     difference() {
-        union() { translate([x0_plyty(n), 0, 0]) plyta(szer_plyty(n), 2 * glebokosc, plyta_h); rzad_oparc(1, y0, plyta_h, n); }
+        union() { translate([(szer - w_) / 2, 0, 0]) plyta(w_, 2 * glebokosc, plyta_h); rzad_oparc(1, y0, plyta_h, n); }
         rzad_gniazd(1, y0, plyta_h, n);
         if (kolki) for (p = kolki_ps) otwor_pion(p, y0, plyta_h, false);
         if (kolki) for (p = kolki_sg) otwor_pion(p, y0, plyta_h, true);
@@ -306,10 +312,11 @@ module srodek(n = 3, kolki = true) {
 }
 
 // GORA: 1 schodek, lezy na tylnej czesci srodka
-module gora(n = 3, emb = false, kolki = true) {
+module gora(n = 3, emb = false, kolki = true, w = undef) {
+    w_ = is_undef(w) ? szer_plyty(n) : w;
     y0 = 2 * glebokosc;
     difference() {
-        union() { translate([x0_plyty(n), 0, 0]) plyta(szer_plyty(n), glebokosc, plyta_h); rzad_oparc(2, y0, plyta_h, n, emb); }
+        union() { translate([(szer - w_) / 2, 0, 0]) plyta(w_, glebokosc, plyta_h); rzad_oparc(2, y0, plyta_h, n, emb); }
         rzad_gniazd(2, y0, plyta_h, n, emb);
         if (kolki) for (p = kolki_sg) otwor_pion(p, y0, plyta_h, false);
     }
@@ -322,8 +329,8 @@ module gora(n = 3, emb = false, kolki = true) {
 module modul_lity(uklad, otw_l = false, otw_p = false, emb_gora = false) {
     union() {
         podstawa(uklad[0], otw_l, otw_p, kolki = false);
-        translate([0, glebokosc, plyta_h]) srodek(uklad[1], kolki = false);
-        translate([0, 2 * glebokosc, 2 * plyta_h]) gora(uklad[2], emb_gora, kolki = false);
+        translate([0, glebokosc, plyta_h]) srodek(uklad[1], kolki = false, w = szer_mod(uklad, 1));
+        translate([0, 2 * glebokosc, 2 * plyta_h]) gora(uklad[2], emb_gora, kolki = false, w = szer_mod(uklad, 2));
     }
 }
 
@@ -381,8 +388,8 @@ module atrapa() {
 module modul(uklad = uklad_9, otw_l = false, otw_p = false, rozsun = 0, z_atrapami = true,
              kolory = ["BurlyWood", "Peru", "Sienna"], emb_gora = false) {
     color(kolory[0]) podstawa(uklad[0], otw_l, otw_p);
-    color(kolory[1]) translate([0, glebokosc, plyta_h + rozsun]) srodek(uklad[1]);
-    color(kolory[2]) translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora(uklad[2], emb_gora);
+    color(kolory[1]) translate([0, glebokosc, plyta_h + rozsun]) srodek(uklad[1], w = szer_mod(uklad, 1));
+    color(kolory[2]) translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora(uklad[2], emb_gora, w = szer_mod(uklad, 2));
     if (z_atrapami)
         for (s = [0 : 2], i = [0 : uklad[s] - 1])
             // zapalniczka dosunieta plecami do oparcia (luz zostaje z przodu)
@@ -419,7 +426,8 @@ else if (czesc == "gora18")          stojak18();
 else if (czesc == "podstawa_lewa")     podstawa(uklad_A[0], otw_l = false, otw_p = true);
 else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p = true);
 else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false);
-else if (czesc == "srodek_2")        srodek(2);
+else if (czesc == "srodek_2")        srodek(2);                      // moduly lewy i prawy (124 mm)
+else if (czesc == "srodek_2_pelny")  srodek(2, w = szer_mod(uklad_B, 1));   // modul srodkowy (pod plyte 3-gniazdowa)
 // wersja koncowa: 3 moduly, kazdy jednym wydrukiem
 else if (czesc == "modul_lewy")      modul_lity(uklad_A, false, true, emb_gora = true);
 else if (czesc == "modul_srodkowy")  modul_lity(uklad_B, true, true);

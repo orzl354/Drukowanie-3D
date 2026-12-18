@@ -26,14 +26,15 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R7", "2026-12-19", [
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R8", "2026-12-19", [
     ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
-    ("2", "Podstawa środkowa", "1", "PLA", "podstawa_srodkowa.stl"),
+    ("2", "Podstawa środkowa, 1 gn.", "1", "PLA", "podstawa_srodkowa.stl"),
     ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
-    ("4", "Płyta środkowa", "3", "PLA", "srodek_2.stl"),
+    ("4", f"Płyta średnia {fmt(szer_plyty(2))}", "2", "PLA", "srodek_2.stl"),
     ("5", "Płyta górna, 1 gn. E", "2", "PLA", "gora_1_emblemat.stl"),
-    ("6", "Płyta górna, 1 gn.", "1", "PLA", "gora_1.stl"),
+    ("6", "Płyta górna, 3 gn.", "1", "PLA", "gora_3.stl"),
     ("7", f"Kołek Ø{fmt(KD)}×{fmt(KL)}", "16", "PLA / buk", "kolek.stl / meblowy przycięty"),
+    ("8", f"Płyta średnia {fmt(SZER)}", "1", "PLA", "srodek_2_pelny.stl"),
 ])
 
 # ---------------------------------------------------------------------------
@@ -59,7 +60,7 @@ def ty(y): return TY + y * S
 for m, (u, _, _) in enumerate(MODULY):
     ox = m * SZER
     for s in range(3):
-        xa_, xb_ = ox + x0_plyty(u[s]), ox + x0_plyty(u[s]) + szer_plyty(u[s])
+        xa_, xb_ = ox + x0_mod(u, s), ox + x0_mod(u, s) + szer_mod(u, s)
         linia([(fx(xa_), fz(s * H)), (fx(xb_), fz(s * H)), (fx(xb_), fz((s + 1) * H)),
                (fx(xa_), fz((s + 1) * H)), (fx(xa_), fz(s * H))])
         zt = (s + 1) * H
@@ -91,7 +92,7 @@ pozycja(fx(WT) + 16, fz(0) - 6, 3, fx(WT - 12), fz(4))
 for m, (u, otw_l, otw_p) in enumerate(MODULY):
     ox = m * SZER
     for s in range(3):                  # obrys każdej płyty (piramida: coraz węższe)
-        linia(zaokr_prost(tx(ox + x0_plyty(u[s])), ty(s * GL), szer_plyty(u[s]) * S, (D - s * GL) * S, R_PL * S))
+        linia(zaokr_prost(tx(ox + x0_mod(u, s)), ty(s * GL), szer_mod(u, s) * S, (D - s * GL) * S, R_PL * S))
     for s in range(3):
         for i in range(u[s]):
             cx = ox + gniazdo_x(i, u[s])
@@ -246,7 +247,7 @@ def przekroj(SX, x_glob, etykieta, poz):
 
     kolek_ps = any(abs(x - k[0]) < 1e-6 for k in KOLKI_PS)
     kolek_sg = any(abs(x - k[0]) < 1e-6 for k in KOLKI_SG)
-    jest_plyta = [x0_plyty(u[s]) < x < x0_plyty(u[s]) + szer_plyty(u[s]) for s in range(3)]
+    jest_plyta = [x0_mod(u, s) < x < x0_mod(u, s) + szer_mod(u, s) for s in range(3)]
     plyty = []
     for s in range(3):                       # płyta s: y od s*GL do D, z od s*H do (s+1)*H
         if not jest_plyta[s]:
@@ -318,7 +319,7 @@ def przekroj(SX, x_glob, etykieta, poz):
 
 
 PA = przekroj(45, XA, "A", (1, 4, 5))
-przekroj(140, XB, "B", (2, 4, 6))
+przekroj(140, XB, "B", (2, 8, 6))
 wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 
 # ---------------------------------------------------------------------------
@@ -327,7 +328,7 @@ wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 uwagi = [
     "UWAGI:",
     f"1. Niewymiarowane fazy krawędzi płyt {fmt(F_PL)}×45°, krawędzie pionowe R{fmt(R_PL)}.",
-    f"2. Piramida: płyty {fmt(szer_plyty(3))} / {fmt(szer_plyty(2))} / {fmt(szer_plyty(1))} szer., wycentrowane;",
+    f"2. Płyty: boczne moduły {fmt(szer_plyty(3))}/{fmt(szer_plyty(2))}/{fmt(szer_plyty(1))}, środkowy {fmt(SZER)} (odwrócony 1-2-3);",
     f"    gniazda co {fmt(POD)}, rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
     f"3. Gniazdo {fmt(GN_X)}×{fmt(GN_Y)}, R{fmt(GN_R)}, faza {fmt(FG)}×45°, pochylone {fmt(par('kat_pochylenia'))}°;",
     f"    oparcie {fmt(OP_SZ)}×{fmt(OP_GR)}, {fmt(OP_H)} nad płytą (szczegół Z).",
@@ -337,7 +338,7 @@ uwagi = [
     "6. Każda płyta osobnym wydrukiem, bez podpór, spodem do stołu.",
 ]
 for i, s in enumerate(uwagi):
-    tekst(294, 140 - i * 4.0, s, fs=FS_MALE * 0.9, ha="left", weight="bold" if i == 0 else "normal")
+    tekst(294, 143 - i * 3.6, s, fs=FS_MALE * 0.86, ha="left", weight="bold" if i == 0 else "normal")
 
 # ---------------------------------------------------------------------------
 #  WIDOK IZOMETRYCZNY
