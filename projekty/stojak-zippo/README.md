@@ -104,13 +104,25 @@ python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-`rysunek/stojak-modul-A3.pdf` (i `.png`): rysunek złożeniowy **wersji 9 szt. (3-3-3)**, A3, skala 1:1.
-Nowego układu 3-2-1 / 1-2-3 jeszcze nie ma na rysunku.
+- `rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02**: cały stojak na 18 szt., A3, skala 1:2.
+  Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z gniazda w 1:1,
+  widok izometryczny i listę 7 pozycji.
+- `rysunek/stojak-9szt-A3.pdf`, nr **D3D-SZ-01 R1**: wersja 9 szt. (3-3-3), skala 1:1.
+
 Rzutowanie europejskie (metoda E), czyli widok z góry jest **pod** widokiem z przodu.
+Przekroje są opisane literami, więc mogą leżeć w dowolnym miejscu arkusza.
+
+![Rysunek 18 szt.](rysunek/stojak-18szt-A3.png)
+
+Rysunki generują skrypty, które czytają wymiary i układy gniazd ze `stojak.scad`:
 ```bash
-python3 cad/rysunek.py
+python3 cad/rysunek_18szt.py
 ```
-Potrzebuje `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
+```bash
+python3 cad/rysunek_9szt.py
+```
+Wspólne narzędzia (wymiary, kreskowanie, tabliczka) są w `cad/rysunek_wspolne.py`.
+Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 
 ## Status
 `gniazdo sprawdzone`. Płyty jeszcze nie wydrukowane.
@@ -119,7 +131,7 @@ Potrzebuje `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [x] Próbka `test_gniazdo` (gniazdo 40 × 14,4): **pasuje**.
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Druk płyt i kołków, sprawdzenie, czy kołki dobrze siedzą w otworach (`luz_kolka = 0,2`).
-- [ ] Rysunek techniczny układu 18 szt.
+- [x] Rysunek techniczny układu 18 szt. (D3D-SZ-02).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
