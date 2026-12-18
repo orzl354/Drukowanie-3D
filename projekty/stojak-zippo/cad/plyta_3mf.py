@@ -5,7 +5,7 @@ można mu przypisać inny filament albo przenieść na inną płytę.
 
     python3 cad/plyta_3mf.py      (najpierw wyeksportuj STL-e z stojak.scad)
 
-Wynik: stl/stojak-9szt-komplet.3mf oraz stl/stojak18-modul-{lewy,srodkowy,prawy}.3mf
+Wynik: stl/stojak18-{1,2,3}-modul-*.3mf (wersja koncowa), stl/stojak18-plyty-modul-*.3mf, stl/stojak-9szt-komplet.3mf
 """
 from pathlib import Path
 import zipfile
@@ -18,25 +18,37 @@ KOLKI_8 = KOLKI_4 + [(40, 30), (40, 55), (40, 80), (40, 105)]          # + 4 boc
 
 # plik wynikowy -> lista (plik STL, nazwa obiektu w slicerze, [pozycje X, Y na stole])
 ZESTAWY = {
+    # WERSJA KONCOWA: kazdy modul jednym wydrukiem, kolki tylko boczne (4 + 1 zapasowy)
+    "stojak18-1-modul-lewy.3mf": [
+        ("modul_lewy.stl", "1 modul lewy", [(50, 80)]),
+    ],
+    "stojak18-2-modul-srodkowy.3mf": [
+        ("modul_srodkowy.stl", "2 modul srodkowy", [(60, 80)]),
+        ("kolek.stl", "4 kolek boczny", [(25, 80), (25, 100), (25, 120), (25, 140), (25, 160)]),
+    ],
+    "stojak18-3-modul-prawy.3mf": [
+        ("modul_prawy.stl", "3 modul prawy", [(50, 80)]),
+    ],
+    # wersja z plyt (3 plyty na modul + kolki pionowe)
     "stojak-9szt-komplet.3mf": [
         ("podstawa.stl", "1 podstawa", [(60, 8)]),
         ("srodek.stl",   "2 srodek",   [(60, 110)]),
         ("gora.stl",     "3 gora",     [(60, 180)]),
         ("kolek.stl",    "4 kolek",    KOLKI_4),
     ],
-    "stojak18-modul-lewy.3mf": [
+    "stojak18-plyty-modul-lewy.3mf": [
         ("podstawa_lewa.stl", "1 podstawa lewa (3 gniazda)", [(60, 8)]),
         ("srodek_2.stl",      "2 srodek (2 gniazda)",        [(60, 110)]),
         ("gora_1_emblemat.stl", "3 gora (1 gniazdo na wzor)", [(60, 180)]),
         ("kolek.stl",         "4 kolek",                     KOLKI_4),
     ],
-    "stojak18-modul-srodkowy.3mf": [
+    "stojak18-plyty-modul-srodkowy.3mf": [
         ("podstawa_srodkowa.stl", "1 podstawa srodkowa (1 gniazdo)", [(70, 8)]),
         ("srodek_2.stl",          "2 srodek (2 gniazda)",            [(70, 110)]),
         ("gora_3.stl",            "3 gora (3 gniazda)",              [(70, 180)]),
         ("kolek.stl",             "4 kolek",                         KOLKI_8),
     ],
-    "stojak18-modul-prawy.3mf": [
+    "stojak18-plyty-modul-prawy.3mf": [
         ("podstawa_prawa.stl", "1 podstawa prawa (3 gniazda)", [(60, 8)]),
         ("srodek_2.stl",       "2 srodek (2 gniazda)",         [(60, 110)]),
         ("gora_1_emblemat.stl", "3 gora (1 gniazdo na wzor)", [(60, 180)]),

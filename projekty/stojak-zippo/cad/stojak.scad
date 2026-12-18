@@ -19,7 +19,8 @@
 // ============================================================================
 
 // PODGLADY 18 szt.:  "stojak18" (z atrapami) | "pusty18" | "rozstrzel18" | "gora18" (widok z gory)
-// CZESCI 18 szt.:    "podstawa_lewa" | "podstawa_srodkowa" | "podstawa_prawa"
+// KONCOWE 18 szt.:   "modul_lewy" | "modul_srodkowy" | "modul_prawy" (kazdy jednym wydrukiem) + "kolek" (x4)
+// PLYTY 18 szt.:     "podstawa_lewa" | "podstawa_srodkowa" | "podstawa_prawa"
 //                    "srodek_2" (x3) | "gora_1_emblemat" (x2) | "gora_3" (x1) | "kolek" (x16)
 // WERSJA 9 szt.:     "modul9" | "modul" | "rozstrzel" | "podstawa" | "srodek" | "gora"
 // TESTY:             "test" | "test_gniazdo" | "test_gniazdo_emblemat"
@@ -265,12 +266,12 @@ module otwor_lza(d, l) {
 
 // PODSTAWA: 3 schodki glebokosci, gniazda tylko na pierwszym (n sztuk).
 // otw_l / otw_p - poziome otwory na kolki laczace z modulem po lewej / prawej
-module podstawa(n = 3, otw_l = false, otw_p = false) {
+module podstawa(n = 3, otw_l = false, otw_p = false, kolki = true) {
     y0 = 0;
     difference() {
         union() { plyta(szer, 3 * glebokosc, plyta_h); rzad_oparc(0, y0, plyta_h, n); }
         rzad_gniazd(0, y0, plyta_h, n);
-        for (p = kolki_ps) otwor_pion(p, y0, plyta_h, true);
+        if (kolki) for (p = kolki_ps) otwor_pion(p, y0, plyta_h, true);
         for (y = kolki_bok) {
             if (otw_p) translate([szer - otwor_gl, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
             if (otw_l) translate([-eps, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
@@ -279,23 +280,35 @@ module podstawa(n = 3, otw_l = false, otw_p = false) {
 }
 
 // SRODEK: 2 schodki glebokosci, lezy na tylnej czesci podstawy
-module srodek(n = 3) {
+module srodek(n = 3, kolki = true) {
     y0 = glebokosc;
     difference() {
         union() { plyta(szer, 2 * glebokosc, plyta_h); rzad_oparc(1, y0, plyta_h, n); }
         rzad_gniazd(1, y0, plyta_h, n);
-        for (p = kolki_ps) otwor_pion(p, y0, plyta_h, false);
-        for (p = kolki_sg) otwor_pion(p, y0, plyta_h, true);
+        if (kolki) for (p = kolki_ps) otwor_pion(p, y0, plyta_h, false);
+        if (kolki) for (p = kolki_sg) otwor_pion(p, y0, plyta_h, true);
     }
 }
 
 // GORA: 1 schodek, lezy na tylnej czesci srodka
-module gora(n = 3, emb = false) {
+module gora(n = 3, emb = false, kolki = true) {
     y0 = 2 * glebokosc;
     difference() {
         union() { plyta(szer, glebokosc, plyta_h); rzad_oparc(2, y0, plyta_h, n, emb); }
         rzad_gniazd(2, y0, plyta_h, n, emb);
-        for (p = kolki_sg) otwor_pion(p, y0, plyta_h, false);
+        if (kolki) for (p = kolki_sg) otwor_pion(p, y0, plyta_h, false);
+    }
+}
+
+// MODUL LITY: caly modul jako JEDEN wydruk (wersja koncowa, 2026-12-19).
+// To te same trzy plyty, zlaczone bez kolkow pionowych. Fazy na stykach plyt zostaja
+// i robia rowki "jak warstwy deski". Kolor schodka zmienia sie przez zmiane filamentu
+// na wysokosci 25 i 50 mm - tylko 2 zmiany na caly modul, a nie na kazdej warstwie.
+module modul_lity(uklad, otw_l = false, otw_p = false, emb_gora = false) {
+    union() {
+        podstawa(uklad[0], otw_l, otw_p, kolki = false);
+        translate([0, glebokosc, plyta_h]) srodek(uklad[1], kolki = false);
+        translate([0, 2 * glebokosc, 2 * plyta_h]) gora(uklad[2], emb_gora, kolki = false);
     }
 }
 
@@ -392,6 +405,10 @@ else if (czesc == "podstawa_lewa")     podstawa(uklad_A[0], otw_l = false, otw_p
 else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p = true);
 else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false);
 else if (czesc == "srodek_2")        srodek(2);
+// wersja koncowa: 3 moduly, kazdy jednym wydrukiem
+else if (czesc == "modul_lewy")      modul_lity(uklad_A, false, true, emb_gora = true);
+else if (czesc == "modul_srodkowy")  modul_lity(uklad_B, true, true);
+else if (czesc == "modul_prawy")     modul_lity(uklad_A, true, false, emb_gora = true);
 else if (czesc == "gora_1")          gora(1);
 else if (czesc == "gora_1_emblemat") gora(1, emb = true);   // 2 szt.: moduly lewy i prawy
 else if (czesc == "gora_3")          gora(3);
