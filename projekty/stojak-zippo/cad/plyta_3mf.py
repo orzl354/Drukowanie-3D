@@ -1,11 +1,11 @@
 """
-Składa części stojaka na 9 zapalniczek w jeden plik 3MF z kilkoma OSOBNYMI obiektami,
+Składa części stojaka w pliki 3MF (jeden plik = jeden stół A1) z kilkoma OSOBNYMI obiektami,
 rozłożonymi na stole A1 (256 × 256 mm). Każdy obiekt ma nazwę, więc w Bambu Studio
 można mu przypisać inny filament albo przenieść na inną płytę.
 
     python3 cad/plyta_3mf.py      (najpierw wyeksportuj STL-e z stojak.scad)
 
-Wynik: stl/stojak-9szt-komplet.3mf
+Wynik: stl/stojak-9szt-komplet.3mf oraz stl/stojak18-modul-{lewy,srodkowy,prawy}.3mf
 """
 from pathlib import Path
 import zipfile
@@ -13,14 +13,36 @@ import zipfile
 TU = Path(__file__).resolve().parent
 STL = TU.parent / "stl"
 
-# (plik STL, nazwa obiektu w slicerze, [przesunięcia X, Y na stole])
-UKLAD = [
-    ("podstawa.stl", "1 podstawa", [(60, 8)]),
-    ("srodek.stl",   "2 srodek",   [(60, 110)]),
-    ("gora.stl",     "3 gora",     [(60, 180)]),
-    # 4 kołki + 1 zapasowy; stoją pionowo (okrągłe, bez spłaszczenia od stołu)
-    ("kolek.stl",    "4 kolek",    [(25, 30), (25, 55), (25, 80), (25, 105), (25, 130)]),
-]
+KOLKI_4 = [(25, 30), (25, 55), (25, 80), (25, 105), (25, 130)]           # 4 + 1 zapasowy
+KOLKI_8 = KOLKI_4 + [(40, 30), (40, 55), (40, 80), (40, 105)]          # + 4 boczne miedzy modulami
+
+# plik wynikowy -> lista (plik STL, nazwa obiektu w slicerze, [pozycje X, Y na stole])
+ZESTAWY = {
+    "stojak-9szt-komplet.3mf": [
+        ("podstawa.stl", "1 podstawa", [(60, 8)]),
+        ("srodek.stl",   "2 srodek",   [(60, 110)]),
+        ("gora.stl",     "3 gora",     [(60, 180)]),
+        ("kolek.stl",    "4 kolek",    KOLKI_4),
+    ],
+    "stojak18-modul-lewy.3mf": [
+        ("podstawa_lewa.stl", "1 podstawa lewa (3 gniazda)", [(60, 8)]),
+        ("srodek_2.stl",      "2 srodek (2 gniazda)",        [(60, 110)]),
+        ("gora_1.stl",        "3 gora (1 gniazdo)",          [(60, 180)]),
+        ("kolek.stl",         "4 kolek",                     KOLKI_4),
+    ],
+    "stojak18-modul-srodkowy.3mf": [
+        ("podstawa_srodkowa.stl", "1 podstawa srodkowa (1 gniazdo)", [(70, 8)]),
+        ("srodek_2.stl",          "2 srodek (2 gniazda)",            [(70, 110)]),
+        ("gora_3.stl",            "3 gora (3 gniazda)",              [(70, 180)]),
+        ("kolek.stl",             "4 kolek",                         KOLKI_8),
+    ],
+    "stojak18-modul-prawy.3mf": [
+        ("podstawa_prawa.stl", "1 podstawa prawa (3 gniazda)", [(60, 8)]),
+        ("srodek_2.stl",       "2 srodek (2 gniazda)",         [(60, 110)]),
+        ("gora_1.stl",         "3 gora (1 gniazdo)",           [(60, 180)]),
+        ("kolek.stl",          "4 kolek",                      KOLKI_4),
+    ],
+}
 
 
 def wczytaj_stl(sciezka):
@@ -42,41 +64,46 @@ def wczytaj_stl(sciezka):
     return wierz, troj
 
 
-obiekty, elementy, nr = [], [], 1
-for plik, nazwa, pozycje in UKLAD:
-    wierz, troj = wczytaj_stl(STL / plik)
-    minx = min(v[0] for v in wierz)
-    miny = min(v[1] for v in wierz)
-    minz = min(v[2] for v in wierz)
-    # siatka przesunięta tak, żeby jej lewy-przedni-dolny róg był w (0,0,0)
-    vx = "".join(f'<vertex x="{x - minx:.5f}" y="{y - miny:.5f}" z="{z - minz:.5f}"/>' for x, y, z in wierz)
-    tx = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in troj)
-    siatka = f"<mesh><vertices>{vx}</vertices><triangles>{tx}</triangles></mesh>"
-    for k, (px, py) in enumerate(pozycje):
-        n = nazwa if len(pozycje) == 1 else f"{nazwa} {k + 1}"
-        obiekty.append(f'<object id="{nr}" name="{n}" type="model">{siatka}</object>')
-        elementy.append(f'<item objectid="{nr}" transform="1 0 0 0 1 0 0 0 1 {px} {py} 0"/>')
-        nr += 1
+def zapisz(plik_wyj, UKLAD):
+    obiekty, elementy, nr = [], [], 1
+    for plik, nazwa, pozycje in UKLAD:
+        wierz, troj = wczytaj_stl(STL / plik)
+        minx = min(v[0] for v in wierz)
+        miny = min(v[1] for v in wierz)
+        minz = min(v[2] for v in wierz)
+        # siatka przesunięta tak, żeby jej lewy-przedni-dolny róg był w (0,0,0)
+        vx = "".join(f'<vertex x="{x - minx:.5f}" y="{y - miny:.5f}" z="{z - minz:.5f}"/>' for x, y, z in wierz)
+        tx = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in troj)
+        siatka = f"<mesh><vertices>{vx}</vertices><triangles>{tx}</triangles></mesh>"
+        for k, (px, py) in enumerate(pozycje):
+            n = nazwa if len(pozycje) == 1 else f"{nazwa} {k + 1}"
+            obiekty.append(f'<object id="{nr}" name="{n}" type="model">{siatka}</object>')
+            elementy.append(f'<item objectid="{nr}" transform="1 0 0 0 1 0 0 0 1 {px} {py} 0"/>')
+            nr += 1
 
-model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-         '<model unit="millimeter" xml:lang="en-US" '
-         'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
-         '<metadata name="Title">Stojak na zapalniczki Zippo - 9 szt.</metadata>'
-         f'<resources>{"".join(obiekty)}</resources><build>{"".join(elementy)}</build></model>')
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f'<metadata name="Title">Stojak Zippo - {plik_wyj[:-4]}</metadata>'
+             f'<resources>{"".join(obiekty)}</resources><build>{"".join(elementy)}</build></model>')
 
-typy = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-        '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
-        '</Types>')
-rels = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
-        'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    typy = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+            '</Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+            'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
 
-wyj = STL / "stojak-9szt-komplet.3mf"
-with zipfile.ZipFile(wyj, "w", zipfile.ZIP_DEFLATED) as z:
-    z.writestr("[Content_Types].xml", typy)
-    z.writestr("_rels/.rels", rels)
-    z.writestr("3D/3dmodel.model", model)
-print("Zapisano:", wyj, f"({nr - 1} obiektów)")
+    wyj = STL / plik_wyj
+    with zipfile.ZipFile(wyj, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", typy)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("3D/3dmodel.model", model)
+    print("Zapisano:", wyj, f"({nr - 1} obiektów)")
+
+
+for plik_wyj, uklad in ZESTAWY.items():
+    zapisz(plik_wyj, uklad)

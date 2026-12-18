@@ -1,31 +1,44 @@
 # Stojak na zapalniczki Zippo
 
-![Stojak na 9 szt.](zdjecia/render-9szt.png)
+![Stojak na 18 szt.](zdjecia/render-18szt.png)
 
 ## Cel
-Schodkowy stojak na **9 zapalniczek Zippo** (3 schodki po 3 sztuki), na prezent.
-Inspiracją był drewniany ekspozytor ze schodkami, a podział na płyty pochodzi z mojego szkicu
+Schodkowy stojak na **18 zapalniczek Zippo**, na prezent. Inspiracją był drewniany ekspozytor
+ze schodkami, a podział na płyty i rozmieszczenie gniazd pochodzą z moich szkiców
 (`zdjecia/szkic-tomka.webp`).
 
-Stojak (156 × 96 × 75 mm) to **3 płyty** drukowane osobno: podstawa, środek i góra.
-Płyty łączą się pionowymi **kołkami Ø6**.
+Stojak to **3 moduły obok siebie** (razem ok. 468 × 96 × 75 mm). Każdy moduł ma 3 schodki,
+a liczba gniazd zmienia się na zmianę:
 
-| Część | Ilość | Wymiar [mm] | Objętość bryły |
+| Moduł | Przód (najniżej) | Środek | Tył (najwyżej) |
 |---|---|---|---|
-| `podstawa` | 1 | 156 × 96 × 25 | 342 cm³ |
-| `srodek` | 1 | 156 × 64 × 25 | 217 cm³ |
-| `gora` | 1 | 156 × 32 × 25 | 93 cm³ |
-| `kolek` (albo kołek meblowy 6×30) | 4 | Ø6 × 30 | — |
+| lewy | 3 | 2 | 1 |
+| środkowy | 1 | 2 | 3 |
+| prawy | 3 | 2 | 1 |
 
-**Opcja 18 szt.:** dwa takie moduły obok siebie. Zamiast `podstawa` drukuje się `podstawa_L`
-i `podstawa_P`, które mają po dwa boczne otwory na kołki łączące moduły (otwory od środka, nie na
-zewnętrznych bokach). Środki i góry są takie same, a kołków trzeba 4 + 4 + 2.
-Wersji na 9 szt. nie da się później dopiąć do drugiego modułu, bo jej podstawa nie ma bocznych otworów.
+![Widok z góry](zdjecia/render-18szt-z-gory.png)
 
-![Rozstrzelony moduł](zdjecia/render-rozstrzel.png)
+Rząd 2-gniazdowy wypada dokładnie **między** gniazdami rzędu 3-gniazdowego (na mijankę).
+Dzięki temu tylna zapalniczka nie stoi w linii za przednią, więc widać ją od frontu w całości,
+a nie tylko wystający czubek.
 
-Więcej widoków jest w `zdjecia/` (`render-rozstrzel-od-spodu.png`, `render-bok.png`, a dla
-wersji 18 szt. `render-zlozenie.png` i `render-rozstrzel-calosc.png`).
+Każdy moduł to **3 płyty** drukowane osobno (podstawa, środek i góra) połączone pionowymi
+**kołkami Ø6**. Moduły łączą się bokiem 2 kołkami w podstawach.
+
+| Część | Ilość | Gniazda | Wymiar [mm] |
+|---|---|---|---|
+| `podstawa_lewa` | 1 | 3 | 156 × 96 × 25, otwory boczne po prawej |
+| `podstawa_srodkowa` | 1 | 1 | 156 × 96 × 25, otwory boczne po obu stronach |
+| `podstawa_prawa` | 1 | 3 | 156 × 96 × 25, otwory boczne po lewej |
+| `srodek_2` | 3 | 2 | 156 × 64 × 25 |
+| `gora_1` | 2 | 1 | 156 × 32 × 25 |
+| `gora_3` | 1 | 3 | 156 × 32 × 25 |
+| `kolek` (albo kołek meblowy 6×30) | 16 | — | Ø6 × 30 (12 pionowych + 4 boczne) |
+
+![Rozstrzelony stojak](zdjecia/render-18szt-rozstrzel.png)
+
+**Wersja 9 szt.** (jeden moduł 3-3-3, bez otworów bocznych) dalej jest w pliku: `modul9`,
+`podstawa`, `srodek`, `gora`, a komplet do druku to `stl/stojak-9szt-komplet.3mf`.
 
 ### Dlaczego tak
 - **Płyty zamiast jednej bryły schodków:** każda płyta to prosty płaski klocek bez zwisów, drukowany
@@ -33,22 +46,21 @@ wersji 18 szt. `render-zlozenie.png` i `render-rozstrzel-calosc.png`).
 - **Kołki zamiast samego kleju:** ustawiają płyty dokładnie w miejscu. Klej bez kołków zawsze
   „pływa” przy dociskaniu.
 - **Gdzie są kołki:** tam, gdzie żadna płyta nie ma gniazda. Między podstawą a środkiem siedzą
-  pod najwyższym schodkiem, a między środkiem a górą siedzą między gniazdami górnego rzędu
-  (zostaje ok. 3 mm ścianki).
-- **Boczne otwory w kształcie łzy** (tylko w wersji 18 szt.): poziomy okrągły otwór ma u góry zwis
-  prawie 90° i drukuje się poszarpany. Czubek łzy ma 45°, więc drukuje się czysto bez podpór.
+  pod najwyższym schodkiem. Między środkiem a górą siedzą w osi gniazd górnego schodka, ale obok
+  gniazd. Model ma asercję, która przerywa eksport, gdyby przy innym układzie kołek trafił w gniazdo.
+  Sprawdziłem ją kontrolą pozytywną: układ z 2 gniazdami na górze faktycznie ją wywala.
+- **Boczne otwory w kształcie łzy:** poziomy okrągły otwór ma u góry zwis prawie 90° i drukuje
+  się poszarpany. Czubek łzy ma 45°, więc drukuje się czysto bez podpór.
 - **Faza na dole płyt:** kompensuje „stopę słonia”, czyli rozlaną pierwszą warstwę, więc płyty
   przylegają do siebie bez szpary. Faza u góry daje ładny rowek na łączeniu.
 - **Schodek 25 mm wysokości / 32 mm głębokości, gniazdo 18 mm:** z każdej zapalniczki widać ok. 39 mm.
-  Patrząc z góry pod kątem ok. 25° lub większym, tylny rząd nie chowa się za przednim.
 
 ### Gniazdo
 Stojak jest na prezent, więc nie znam wszystkich zapalniczek z kolekcji (mogą mieć emblematy,
 grawery albo być w wersji Armor). Dlatego gniazdo ma większy zapas niż przy zwykłym pasowaniu luźnym:
 - wymiary bazowe 39 × 13 × 57 mm (pomiar jednej sztuki, z dokładnością ok. 1 mm),
-- luz 1,0 mm na szerokość i 1,4 mm na grubość, czyli **gniazdo 40,0 × 14,4 mm**.
-
-Więcej luzu dałem na grubość, bo emblemat pogrubia zapalniczkę, a nie poszerza.
+- luz 1,0 mm na szerokość i 1,4 mm na grubość, czyli **gniazdo 40,0 × 14,4 mm**,
+- sprawdzone próbką `test_gniazdo` (wynik w Wnioskach).
 
 ## Materiał
 **PLA Matte** (bezpiecznie) albo **PLA Wood**, jeśli ma przypominać drewno. To czysta ekspozycja:
@@ -66,52 +78,48 @@ Wartości startowe, **do sprawdzenia w Bambu Studio / na wydruku**:
 | Orientacja na stole | płyty spodem na stół, gniazda do góry; kołki pionowo |
 | Podpory | **brak** |
 
-Gotowy komplet na jeden stół A1 to `stl/stojak-9szt-komplet.3mf`: 3 płyty i 5 kołków
-(1 zapasowy). Każda część jest osobnym obiektem z nazwą.
+Pliki do Bambu Studio (sama geometria, a drukarkę, filament i proces wybierasz po otwarciu).
+Jeden plik to jeden stół A1, a każda część jest osobnym obiektem z nazwą:
+- `stl/stojak18-modul-lewy.3mf`: 3 płyty + 5 kołków (1 zapasowy),
+- `stl/stojak18-modul-srodkowy.3mf`: 3 płyty + 9 kołków (w tym 4 boczne do łączenia modułów),
+- `stl/stojak18-modul-prawy.3mf`: 3 płyty + 5 kołków.
 
-![Rozkład na stole](zdjecia/render-plyta-A1.png)
-
-**Kolory a AMS:** jeśli każdy schodek ma mieć inny kolor, **nie drukuj wszystkiego naraz**.
+**Kolory a AMS:** jeśli każdy schodek ma mieć inny kolor, **nie drukuj modułu naraz**.
 Podstawa i środek mają te same wysokości warstw, więc AMS zmieniałby filament na każdej warstwie,
 czyli ok. 125 razy, a każda zmiana to odpad na wieżę czyszczącą. Lepiej każdą płytę na osobnej
 płycie roboczej (w Bambu Studio: prawy klik na obiekt → przenieś na nową płytę). Przy jednym
-kolorze drukujesz cały komplet naraz.
+kolorze drukujesz cały moduł naraz.
 
 Ile pójdzie filamentu i ile to potrwa, poda slicer.
 
 ## Jak używać plików
-`cad/stojak.scad`: na górze są zmienne z wymiarami zapalniczki, luzami i układem.
+`cad/stojak.scad`: na górze są zmienne z wymiarami zapalniczki, luzami i układem. Liczby gniazd
+na schodkach to `uklad_A = [3, 2, 1]` i `uklad_B = [1, 2, 3]` (przód, środek, tył).
 ```bash
-openscad -D 'czesc="podstawa"' -o stl/podstawa.stl cad/stojak.scad
+openscad -D 'czesc="podstawa_lewa"' -o stl/podstawa_lewa.stl cad/stojak.scad
 ```
-Części: `podstawa`, `srodek`, `gora`, `kolek`, `test`, `test_gniazdo`, a do wersji 18 szt.
-`podstawa_L` i `podstawa_P`. Podglądy: `modul9`, `rozstrzel`, `zlozenie`, `pusty`, `rozstrzel_calosc`.
-
-Komplet 3MF składa skrypt (z gotowych STL-i):
+Lista wszystkich części i podglądów jest na górze pliku. Pliki 3MF składa skrypt z gotowych STL-i:
 ```bash
 python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-`rysunek/stojak-modul-A3.pdf` (i `.png`): rysunek złożeniowy stojaka na 9 szt., A3, skala 1:1.
-Zawiera widok z przodu, widok z góry, przekrój A-A, widok izometryczny, listę części i tabliczkę.
+`rysunek/stojak-modul-A3.pdf` (i `.png`): rysunek złożeniowy **wersji 9 szt. (3-3-3)**, A3, skala 1:1.
+Nowego układu 3-2-1 / 1-2-3 jeszcze nie ma na rysunku.
 Rzutowanie europejskie (metoda E), czyli widok z góry jest **pod** widokiem z przodu.
-
-Rysunek generuje skrypt, który czyta wymiary ze `stojak.scad`:
 ```bash
 python3 cad/rysunek.py
 ```
-Potrzebuje `matplotlib`, `pillow` i OpenSCAD (render izometryczny). Przełącznik `BOCZNE = True`
-na górze skryptu rysuje podstawę L do wersji 18 szt.
-
-![Rysunek](rysunek/stojak-modul-A3.png)
+Potrzebuje `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 
 ## Status
 `gniazdo sprawdzone`. Płyty jeszcze nie wydrukowane.
 
 - [x] Wymiary zapalniczki: 39 × 13 × 57 mm.
 - [x] Próbka `test_gniazdo` (gniazdo 40 × 14,4): **pasuje**.
+- [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Druk płyt i kołków, sprawdzenie, czy kołki dobrze siedzą w otworach (`luz_kolka = 0,2`).
+- [ ] Rysunek techniczny układu 18 szt.
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski

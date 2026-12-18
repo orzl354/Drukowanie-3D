@@ -1,25 +1,29 @@
 // ============================================================================
 //  STOJAK NA ZAPALNICZKI ZIPPO - schodkowy, modulowy
-//  Wersja glowna: 1 modul = 3 schodki x 3 gniazda = 9 zapalniczek
-//  (opcjonalnie 2 moduly obok siebie = 18 szt., podstawy L + P)
+//  Wersja glowna (szkic Tomka 2026-12-18): 3 moduly obok siebie, 18 zapalniczek
+//    modul lewy   : schodki 3-2-1 (przod-srodek-tyl)
+//    modul srodek : schodki 1-2-3
+//    modul prawy  : schodki 3-2-1
+//  Gniazda w rzedach 1 i 2 wypadaja miedzy gniazdami rzedu 3 ("na mijanke"),
+//  wiec tylne zapalniczki nie chowaja sie za przednimi.
+//  Wersja 9 szt. (3-3-3, jeden modul) zostaje jako "modul9".
 //
 //  Kazdy modul = 3 plyty drukowane osobno i zlozone na kolki:
 //    podstawa (najglebsza)  ->  srodek  ->  gora (najplytsza)
-//  Moduly lacza sie bokiem przez kolki w podstawach (lewa + prawa).
+//  Moduly lacza sie bokiem przez kolki w podstawach.
 //
 //  Material: PLA / PLA Matte (ewentualnie PLA Wood)       Jednostki: mm
 //
 //  Eksport pojedynczej czesci:
-//    openscad -D 'czesc="podstawa_L"' -o ../stl/podstawa_L.stl stojak.scad
+//    openscad -D 'czesc="podstawa_lewa"' -o ../stl/podstawa_lewa.stl stojak.scad
 // ============================================================================
 
-// "zlozenie"   - podglad calosci z atrapami zapalniczek
-// "rozstrzel"  - jeden modul rozsuniety w pionie (widac kolki i otwory)
-// "rozstrzel_calosc" - oba moduly rozsuniete, z kolkami bocznymi
-// "pusty"      - zlozony stojak bez zapalniczek
-// "modul9"     - stojak na 9 szt. z atrapami
-// "podstawa" (9 szt.) | "podstawa_L" | "podstawa_P" | "srodek" | "gora" | "kolek" | "test" | "test_gniazdo"
-czesc = "zlozenie";
+// PODGLADY 18 szt.:  "stojak18" (z atrapami) | "pusty18" | "rozstrzel18" | "gora18" (widok z gory)
+// CZESCI 18 szt.:    "podstawa_lewa" | "podstawa_srodkowa" | "podstawa_prawa"
+//                    "srodek_2" (x3) | "gora_1" (x2) | "gora_3" (x1) | "kolek" (x16)
+// WERSJA 9 szt.:     "modul9" | "modul" | "rozstrzel" | "podstawa" | "srodek" | "gora"
+// TESTY:             "test" | "test_gniazdo"
+czesc = "stojak18";
 
 $fa = 2;
 $fs = 0.4;
@@ -82,6 +86,21 @@ kolki_sg   = [for (i = [1 : kolumny - 1]) [i * podzialka, y_tyl]];
 // modul <-> modul: poziomo w boku podstawy, za gniazdami pierwszego schodka
 kolki_bok  = [1.5 * glebokosc, 2.5 * glebokosc];
 
+// Liczba gniazd na schodkach [przod, srodek, tyl]
+uklad_A = [3, 2, 1];    // modul lewy i prawy
+uklad_B = [1, 2, 3];    // modul srodkowy
+uklad_9 = [3, 3, 3];    // dawna wersja na 9 szt.
+
+// Srodek gniazda nr i w rzedzie o n gniazdach: rzad zawsze wycentrowany na module.
+// n=3 -> 26/78/130, n=2 -> 52/104 (dokladnie miedzy gniazdami rzedu 3), n=1 -> 78
+function gniazdo_x(i, n) = szer / 2 + (i - (n - 1) / 2) * podzialka;
+
+// Kolek srodek-gora siedzi w osi gniazd gornego schodka, wiec nie moze trafic w gniazdo
+function kolizja_sg(n) = max([for (k = kolki_sg, i = [0 : n - 1])
+    abs(k[0] - gniazdo_x(i, n)) < gn_x / 2 + faza_gniazda + otw_d / 2 + 1 ? 1 : 0]) == 1;
+for (u = [uklad_A, uklad_B, uklad_9])
+    assert(!kolizja_sg(u[2]), str("Kolek srodek-gora trafia w gniazdo gornego schodka: ", u));
+
 assert(gn_x + 2 * 1.2 <= podzialka, "Za mala podzialka - scianka miedzy gniazdami < 1.2 mm");
 assert(gniazdo_gl + 1.2 * 3 <= plyta_h, "Za glebokie gniazdo - za cienkie dno plyty");
 assert(szer <= 250 && 3 * glebokosc <= 250, "Plyta nie miesci sie na stole A1");
@@ -122,9 +141,9 @@ module gniazdo(cx, cy, h) {
 }
 
 // rzad gniazd na schodku o numerze s (0 = przod), plyta zaczyna sie na y0
-module rzad_gniazd(s, y0, h) {
-    for (i = [0 : kolumny - 1])
-        gniazdo((i + 0.5) * podzialka, (s + 0.5) * glebokosc - y0, h);
+module rzad_gniazd(s, y0, h, n = kolumny) {
+    for (i = [0 : n - 1])
+        gniazdo(gniazdo_x(i, n), (s + 0.5) * glebokosc - y0, h);
 }
 
 // pionowy otwor na kolek; od_gory = true -> wierci sie od gornej powierzchni
@@ -152,40 +171,38 @@ module otwor_lza(d, l) {
 //  CZESCI
 // ===========================================================================
 
-// PODSTAWA: 3 schodki glebokosci, gniazda tylko na pierwszym.
-// strona = "solo" - samodzielny stojak na 9 szt., bez bocznych otworow (wersja glowna)
-//          "L" / "P" - dwa moduly obok siebie (18 szt.), otwory boczne od srodka
-module podstawa(strona = "solo") {
+// PODSTAWA: 3 schodki glebokosci, gniazda tylko na pierwszym (n sztuk).
+// otw_l / otw_p - poziome otwory na kolki laczace z modulem po lewej / prawej
+module podstawa(n = 3, otw_l = false, otw_p = false) {
     y0 = 0;
     difference() {
         plyta(szer, 3 * glebokosc, plyta_h);
-        rzad_gniazd(0, y0, plyta_h);
+        rzad_gniazd(0, y0, plyta_h, n);
         for (p = kolki_ps) otwor_pion(p, y0, plyta_h, true);
-        for (y = kolki_bok)
-            if (strona == "L")
-                translate([szer - otwor_gl, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
-            else if (strona == "P")
-                translate([-eps, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
+        for (y = kolki_bok) {
+            if (otw_p) translate([szer - otwor_gl, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
+            if (otw_l) translate([-eps, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
+        }
     }
 }
 
 // SRODEK: 2 schodki glebokosci, lezy na tylnej czesci podstawy
-module srodek() {
+module srodek(n = 3) {
     y0 = glebokosc;
     difference() {
         plyta(szer, 2 * glebokosc, plyta_h);
-        rzad_gniazd(1, y0, plyta_h);
+        rzad_gniazd(1, y0, plyta_h, n);
         for (p = kolki_ps) otwor_pion(p, y0, plyta_h, false);
         for (p = kolki_sg) otwor_pion(p, y0, plyta_h, true);
     }
 }
 
 // GORA: 1 schodek, lezy na tylnej czesci srodka
-module gora() {
+module gora(n = 3) {
     y0 = 2 * glebokosc;
     difference() {
         plyta(szer, glebokosc, plyta_h);
-        rzad_gniazd(2, y0, plyta_h);
+        rzad_gniazd(2, y0, plyta_h, n);
         for (p = kolki_sg) otwor_pion(p, y0, plyta_h, false);
     }
 }
@@ -240,13 +257,15 @@ module atrapa() {
             linear_extrude(zippo_wys) zaokr_prost(zippo_szer, zippo_grub, zippo_r);
 }
 
-module modul(strona, rozsun = 0, z_atrapami = true) {
-    color("BurlyWood") podstawa(strona);
-    color("Peru") translate([0, glebokosc, plyta_h + rozsun]) srodek();
-    color("Sienna") translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora();
+// Jeden modul. kolory = [podstawa, srodek, gora]
+module modul(uklad = uklad_9, otw_l = false, otw_p = false, rozsun = 0, z_atrapami = true,
+             kolory = ["BurlyWood", "Peru", "Sienna"]) {
+    color(kolory[0]) podstawa(uklad[0], otw_l, otw_p);
+    color(kolory[1]) translate([0, glebokosc, plyta_h + rozsun]) srodek(uklad[1]);
+    color(kolory[2]) translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora(uklad[2]);
     if (z_atrapami)
-        for (s = [0 : 2], i = [0 : kolumny - 1])
-            translate([(i + 0.5) * podzialka, (s + 0.5) * glebokosc,
+        for (s = [0 : 2], i = [0 : uklad[s] - 1])
+            translate([gniazdo_x(i, uklad[s]), (s + 0.5) * glebokosc,
                        (s + 1) * plyta_h + s * rozsun - gniazdo_gl])
                 atrapa();
     if (rozsun > 0) {
@@ -257,33 +276,38 @@ module modul(strona, rozsun = 0, z_atrapami = true) {
     }
 }
 
+// Caly stojak na 18 szt.: lewy (A) + srodkowy (B) + prawy (A)
+module stojak18(odstep = 0, rozsun = 0, z_atrapami = true) {
+    modul(uklad_A, false, true, rozsun, z_atrapami);
+    translate([szer + odstep, 0, 0]) modul(uklad_B, true, true, rozsun, z_atrapami);
+    translate([2 * (szer + odstep), 0, 0]) modul(uklad_A, true, false, rozsun, z_atrapami);
+    if (odstep > 0)     // kolki boczne miedzy podstawami
+        color("Ivory") for (j = [1, 2], y = kolki_bok)
+            translate([j * (szer + odstep) - odstep / 2 - kolek_l / 2, y, plyta_h / 2])
+                rotate([0, 90, 0]) kolek();
+}
+
 // ===========================================================================
 //  WYBOR CZESCI
 // ===========================================================================
-if (czesc == "modul9")         modul("solo");
-else if (czesc == "zlozenie") {
-    modul("L");
-    translate([szer, 0, 0]) modul("P");
-}
-else if (czesc == "rozstrzel")  modul("L", rozsun = 45, z_atrapami = false);
-else if (czesc == "rozstrzel_calosc") {
-    odstep = 50;
-    modul("L", rozsun = 45, z_atrapami = false);
-    translate([szer + odstep, 0, 0]) modul("P", rozsun = 45, z_atrapami = false);
-    // kolki boczne miedzy podstawami
-    color("Ivory") for (y = kolki_bok)
-        translate([szer + odstep / 2 - kolek_l / 2, y, plyta_h / 2]) rotate([0, 90, 0]) kolek();
-}
-else if (czesc == "modul")      modul("solo", z_atrapami = false);   // do widoku izometrycznego na rysunku
-else if (czesc == "pusty") {
-    modul("L", z_atrapami = false);
-    translate([szer, 0, 0]) modul("P", z_atrapami = false);
-}
-else if (czesc == "podstawa")   podstawa("solo");
-else if (czesc == "podstawa_L") podstawa("L");
-else if (czesc == "podstawa_P") podstawa("P");
-else if (czesc == "srodek")     srodek();
-else if (czesc == "gora")       gora();
-else if (czesc == "kolek")      kolek();
-else if (czesc == "test")       test();
-else if (czesc == "test_gniazdo") test_gniazdo();
+if (czesc == "stojak18")             stojak18();
+else if (czesc == "pusty18")         stojak18(z_atrapami = false);
+else if (czesc == "rozstrzel18")     stojak18(odstep = 45, rozsun = 45, z_atrapami = false);
+else if (czesc == "gora18")          stojak18();
+else if (czesc == "podstawa_lewa")     podstawa(uklad_A[0], otw_l = false, otw_p = true);
+else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p = true);
+else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false);
+else if (czesc == "srodek_2")        srodek(2);
+else if (czesc == "gora_1")          gora(1);
+else if (czesc == "gora_3")          gora(3);
+// wersja 9 szt.
+else if (czesc == "modul9")          modul(uklad_9);
+else if (czesc == "modul")           modul(uklad_9, z_atrapami = false);   // widok izometryczny na rysunku
+else if (czesc == "rozstrzel")       modul(uklad_9, rozsun = 45, z_atrapami = false);
+else if (czesc == "podstawa")        podstawa(3);
+else if (czesc == "srodek")          srodek(3);
+else if (czesc == "gora")            gora(3);
+// wspolne
+else if (czesc == "kolek")           kolek();
+else if (czesc == "test")            test();
+else if (czesc == "test_gniazdo")    test_gniazdo();
