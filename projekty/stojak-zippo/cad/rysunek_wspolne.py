@@ -120,8 +120,14 @@ def x0_plyty(n):
     return (SZER - szer_plyty(n)) / 2
 
 
+PELNA_SREDNIA = "pelna_srednia = true" in scad
+
+
 def szer_mod(u, s):
-    """Jak w SCAD: płyta s nie węższa od tych, które na niej leżą."""
+    """Jak w SCAD: dwa najniższe piętra pełnej szerokości (pelna_srednia), wyżej płyta
+    nie węższa od tych, które na niej leżą."""
+    if PELNA_SREDNIA and s <= 1:
+        return SZER
     return max(szer_plyty(u[k]) for k in range(s, 3))
 
 

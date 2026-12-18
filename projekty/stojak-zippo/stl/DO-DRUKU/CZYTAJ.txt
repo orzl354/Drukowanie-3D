@@ -3,8 +3,9 @@ STOJAK NA 18 ZAPALNICZEK ZIPPO - CO DRUKOWAC (schodek 15 mm)
 3 foldery = 3 moduly (od lewej: lewy - srodkowy - prawy).
 W kazdym folderze 4 pliki (1-najnizsza, 2-srednia, 3-najwyzsza, 4-kolki).
 
-  modul lewy i prawy  (piramida 3-2-1):  plyty 156 x 96 / 124 x 64 / 72 x 32
+  modul lewy i prawy  (3-2-1):          plyty 156 x 96 / 156 x 64 /  72 x 32
   modul srodkowy      (odwrocony 1-2-3): plyty 156 x 96 / 156 x 64 / 156 x 32
+  plyta srednia (2-srednia) jest we wszystkich modulach taka sama
   kolki 6 x 20 (w srodkowym folderze tez 4 boczne laczace moduly)
 
 UWAGA: w module lewym i prawym najwyzsza plyta ma gniazdo E na zapalniczke

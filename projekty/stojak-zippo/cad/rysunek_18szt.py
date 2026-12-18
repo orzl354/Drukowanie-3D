@@ -26,15 +26,14 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R8", "2026-12-19", [
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R9", "2026-12-19", [
     ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
     ("2", "Podstawa środkowa, 1 gn.", "1", "PLA", "podstawa_srodkowa.stl"),
     ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
-    ("4", f"Płyta średnia {fmt(szer_plyty(2))}", "2", "PLA", "srodek_2.stl"),
+    ("4", "Płyta średnia, 2 gn.", "3", "PLA", "srodek_2.stl"),
     ("5", "Płyta górna, 1 gn. E", "2", "PLA", "gora_1_emblemat.stl"),
     ("6", "Płyta górna, 3 gn.", "1", "PLA", "gora_3.stl"),
     ("7", f"Kołek Ø{fmt(KD)}×{fmt(KL)}", "16", "PLA / buk", "kolek.stl / meblowy przycięty"),
-    ("8", f"Płyta średnia {fmt(SZER)}", "1", "PLA", "srodek_2_pelny.stl"),
 ])
 
 # ---------------------------------------------------------------------------
@@ -319,7 +318,7 @@ def przekroj(SX, x_glob, etykieta, poz):
 
 
 PA = przekroj(45, XA, "A", (1, 4, 5))
-przekroj(140, XB, "B", (2, 8, 6))
+przekroj(140, XB, "B", (2, 4, 6))
 wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 
 # ---------------------------------------------------------------------------
@@ -328,7 +327,7 @@ wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 uwagi = [
     "UWAGI:",
     f"1. Niewymiarowane fazy krawędzi płyt {fmt(F_PL)}×45°, krawędzie pionowe R{fmt(R_PL)}.",
-    f"2. Płyty: boczne moduły {fmt(szer_plyty(3))}/{fmt(szer_plyty(2))}/{fmt(szer_plyty(1))}, środkowy {fmt(SZER)} (odwrócony 1-2-3);",
+    f"2. Płyty: dolna i średnia {fmt(SZER)}, górna {fmt(szer_plyty(1))} (boczne) / {fmt(SZER)} (środkowy 1-2-3);",
     f"    gniazda co {fmt(POD)}, rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
     f"3. Gniazdo {fmt(GN_X)}×{fmt(GN_Y)}, R{fmt(GN_R)}, faza {fmt(FG)}×45°, pochylone {fmt(par('kat_pochylenia'))}°;",
     f"    oparcie {fmt(OP_SZ)}×{fmt(OP_GR)}, {fmt(OP_H)} nad płytą (szczegół Z).",

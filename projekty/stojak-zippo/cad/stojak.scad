@@ -149,7 +149,10 @@ function x0_plyty(n)   = (szer - szer_plyty(n)) / 2;
 // Szerokosc plyty s w module o ukladzie u: plyta nigdy nie jest wezsza od tej, ktora na niej lezy.
 // Piramida 3-2-1 -> 156 / 124 / 72; odwrocona 1-2-3 -> 156 / 156 / 156 (gorna z 3 gniazdami ma pelna
 // szerokosc, wiec srednia pod nia tez, inaczej gorna wisialaby w powietrzu).
-function szer_mod(u, s) = max([for (k = [s : 2]) szer_plyty(u[k])]);
+// 2026-12-19: dwa najnizsze pietra zawsze pelnej szerokosci (srednia plyta "ladnie zakrywa" podstawe),
+// zweza sie tylko najwyzsza plyta.
+pelna_srednia = true;
+function szer_mod(u, s) = (pelna_srednia && s <= 1) ? szer : max([for (k = [s : 2]) szer_plyty(u[k])]);
 function x0_mod(u, s)   = (szer - szer_mod(u, s)) / 2;
 uklad_9 = [3, 3, 3];    // dawna wersja na 9 szt.
 
@@ -426,8 +429,7 @@ else if (czesc == "gora18")          stojak18();
 else if (czesc == "podstawa_lewa")     podstawa(uklad_A[0], otw_l = false, otw_p = true);
 else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p = true);
 else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false);
-else if (czesc == "srodek_2")        srodek(2);                      // moduly lewy i prawy (124 mm)
-else if (czesc == "srodek_2_pelny")  srodek(2, w = szer_mod(uklad_B, 1));   // modul srodkowy (pod plyte 3-gniazdowa)
+else if (czesc == "srodek_2")        srodek(2, w = szer_mod(uklad_A, 1));   // wszystkie 3 moduly (156 mm)
 // wersja koncowa: 3 moduly, kazdy jednym wydrukiem
 else if (czesc == "modul_lewy")      modul_lity(uklad_A, false, true, emb_gora = true);
 else if (czesc == "modul_srodkowy")  modul_lity(uklad_B, true, true);
