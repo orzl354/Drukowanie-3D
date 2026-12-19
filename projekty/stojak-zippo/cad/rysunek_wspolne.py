@@ -120,14 +120,8 @@ def x0_plyty(n):
     return (SZER - szer_plyty(n)) / 2
 
 
-PELNA_SREDNIA = "pelna_srednia = true" in scad
-
-
 def szer_mod(u, s):
-    """Jak w SCAD: dwa najniższe piętra pełnej szerokości (pelna_srednia), wyżej płyta
-    nie węższa od tych, które na niej leżą."""
-    if PELNA_SREDNIA and s <= 1:
-        return SZER
+    """Jak w SCAD: płyta s nie węższa od tych, które na niej leżą."""
     return max(szer_plyty(u[k]) for k in range(s, 3))
 
 
@@ -135,34 +129,27 @@ def x0_mod(u, s):
     return (SZER - szer_mod(u, s)) / 2
 
 
-# kształt płyty średniej (ścięte rogi, zaokrąglone) - jak ksztalt_sredniej() w SCAD
-SC_BOK, SC_MARG, SC_PX, SC_PY, SC_R = (par("sc_bok_przod"), par("sc_margines"), par("sc_przod_x"),
-                                       par("sc_przod_y"), par("sc_r"))
-_m = re.search(r"kolki_ps_pir = \[\[(\d+), glebokosc \+ (\d+)\]", scad)
-KOLKI_PS_PIR = [(float(_m.group(1)), GL + float(_m.group(2))), (SZER - float(_m.group(1)), GL + float(_m.group(2)))]
+# kształt płyty średniej modułu 1-2-3 (ścięte przednie rogi) - jak ksztalt_sredniej() w SCAD
+SC_PX, SC_PY, SC_R = par("sc_przod_x"), par("sc_przod_y"), par("sc_r")
+
+
+def ma_ksztalt(u):
+    return u[0] < u[1]
 
 
 def kps(u):
-    return KOLKI_PS_PIR if u[2] < u[1] else KOLKI_PS
+    return KOLKI_PS
 
 
 def ksztalt_sredniej(u):
     """Obrys płyty średniej (shapely Polygon) we współrzędnych płyty: x 0..SZER, y 0..2*GL."""
     from shapely.geometry import Polygon as SPoly
     L, W = 2 * GL, SZER
-    if u[2] < u[1]:
-        xa = x0_mod(u, 2) - SC_MARG
-        xb = W - xa
-        pts = [(0, 0), (W, 0), (W, SC_BOK), (xb, GL), (xb, L), (xa, L), (xa, GL), (0, SC_BOK)]
-    elif u[0] < u[1]:
-        pts = [(SC_PX, 0), (W - SC_PX, 0), (W, SC_PY), (W, L), (0, L), (0, SC_PY)]
-    else:
-        pts = [(0, 0), (W, 0), (W, L), (0, L)]
+    pts = [(SC_PX, 0), (W - SC_PX, 0), (W, SC_PY), (W, L), (0, L), (0, SC_PY)]
     p = SPoly(pts).buffer(SC_R, join_style=1).buffer(-2 * SC_R, join_style=1).buffer(SC_R, join_style=1)
-    if u[0] < u[1] and u[2] >= u[1]:     # tylna połowa pod szeroką płytą górną: rogi R2
-        tyl = SPoly([(R_PL, GL + R_PL), (W - R_PL, GL + R_PL), (W - R_PL, L - R_PL), (R_PL, L - R_PL)]).buffer(R_PL, join_style=1)
-        p = p.union(tyl)
-    return p
+    # tylna połowa pod szeroką płytą górną: rogi R2 (płyta górna w całości podparta)
+    tyl = SPoly([(R_PL, GL + R_PL), (W - R_PL, GL + R_PL), (W - R_PL, L - R_PL), (R_PL, L - R_PL)]).buffer(R_PL, join_style=1)
+    return p.union(tyl)
 Y_TYL = 2.5 * GL
 KOLKI_PS = [((i + 0.5) * POD, Y_TYL) for i in (0, KOL - 1)]        # podstawa-środek
 KOLKI_SG = [(i * POD, Y_TYL) for i in range(1, KOL)]                # środek-góra

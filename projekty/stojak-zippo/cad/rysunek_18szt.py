@@ -26,11 +26,11 @@ D = 3 * GL                    # głębokość stojaka
 WT = NM * SZER                # szerokość całości
 
 fig, ax = W.nowy_arkusz()
-ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R10", "2026-12-19", [
+ramka_i_tabliczka("NA 18 SZT. (3 MODUŁY) — ZŁOŻENIE", "1:2", "D3D-SZ-02 R11", "2026-12-19", [
     ("1", "Podstawa lewa", "1", "PLA", "podstawa_lewa.stl"),
     ("2", "Podstawa środkowa, 1 gn.", "1", "PLA", "podstawa_srodkowa.stl"),
     ("3", "Podstawa prawa", "1", "PLA", "podstawa_prawa.stl"),
-    ("4", "Płyta średnia boczna", "2", "PLA", "srodek_2.stl"),
+    ("4", f"Płyta średnia boczna {fmt(szer_plyty(2))}", "2", "PLA", "srodek_2.stl"),
     ("5", "Płyta górna, 1 gn. E", "2", "PLA", "gora_1_emblemat.stl"),
     ("6", "Płyta górna, 3 gn.", "1", "PLA", "gora_3.stl"),
     ("7", f"Kołek Ø{fmt(KD)}×{fmt(KL)}", "16", "PLA / buk", "kolek.stl / meblowy przycięty"),
@@ -92,7 +92,7 @@ pozycja(fx(WT) + 16, fz(0) - 6, 3, fx(WT - 12), fz(4))
 for m, (u, otw_l, otw_p) in enumerate(MODULY):
     ox = m * SZER
     for s in range(3):                  # obrys każdej płyty
-        if s == 1:                      # płyta średnia: ścięte, zaokrąglone rogi
+        if s == 1 and ma_ksztalt(u):    # płyta średnia modułu środkowego: ścięte przednie rogi
             ks = ksztalt_sredniej(u)
             linia([(tx(ox + x), ty(GL + y)) for x, y in ks.exterior.coords])
         else:
@@ -332,11 +332,11 @@ wym_poz(PA(D, 0)[0], PA(0, 0)[0], SY, SY - 8)
 uwagi = [
     "UWAGI:",
     f"1. Niewymiarowane fazy krawędzi płyt {fmt(F_PL)}×45°, krawędzie pionowe R{fmt(R_PL)}.",
-    f"2. Płyty: dolna i średnia {fmt(SZER)} (średnia ze ściętymi rogami R{fmt(SC_R)}), górna {fmt(szer_plyty(1))} / {fmt(SZER)};",
+    f"2. Płyty: boczne {fmt(SZER)}/{fmt(szer_plyty(2))}/{fmt(szer_plyty(1))}, środkowy {fmt(SZER)} (średnia ze ściętym przodem, R{fmt(SC_R)});",
     f"    gniazda co {fmt(POD)}, rząd 2-gniazdowy przesunięty o {fmt(POD / 2)} (na mijankę).",
     f"3. Gniazdo {fmt(GN_X)}×{fmt(GN_Y)}, R{fmt(GN_R)}, faza {fmt(FG)}×45°, pochylone {fmt(par('kat_pochylenia'))}°;",
     f"    oparcie {fmt(OP_SZ)}×{fmt(OP_GR)}, {fmt(OP_H)} nad płytą (szczegół Z).",
-    f"4. Kołki: x = {fmt(KOLKI_PS_PIR[0][0])}, y = {fmt(KOLKI_PS_PIR[0][1])} (boczne) / y = {fmt(Y_TYL)}; otwory boczne y = {fmt(KOLKI_BOK[0])} i {fmt(KOLKI_BOK[1])}.",
+    f"4. Kołki: y = {fmt(Y_TYL)} od przodu; otwory boczne y = {fmt(KOLKI_BOK[0])} i {fmt(KOLKI_BOK[1])}.",
     f"5. E = gniazdo schodkowe na wypukły wzór: dolne {fmt(EMB_Z)} mm {fmt(GN_X)}×{fmt(GN_Y)},",
     f"    wyżej {fmt(EMB_X)}×{fmt(EMB_Y)} (wymiar wzoru do pomiaru).",
     "6. Każda płyta osobnym wydrukiem, bez podpór, spodem do stołu.",

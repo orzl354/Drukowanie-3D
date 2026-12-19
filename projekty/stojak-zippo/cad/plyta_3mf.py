@@ -32,7 +32,7 @@ ZESTAWY = {
     # DRUK PO PLYTACH (stl/DO-DRUKU): folder na kazdy modul, w nim 4 pliki - 3 plyty + kolki.
     # Kazda plyta wysrodkowana na stole A1. Plyty z gniazdem E czekaja na pomiar wzoru.
     "DO-DRUKU/modul-1-lewy/1-najnizsza.3mf": [("podstawa_lewa.stl", "modul-1-lewy: najnizsza", [(50, 80)])],
-    "DO-DRUKU/modul-1-lewy/2-srednia.3mf": [("srodek_2.stl", "modul-1-lewy: srednia", [(50, 96)])],
+    "DO-DRUKU/modul-1-lewy/2-srednia.3mf": [("srodek_2.stl", "modul-1-lewy: srednia", [(66, 96)])],
     "DO-DRUKU/modul-1-lewy/3-najwyzsza-E-po-pomiarze-wzoru.3mf": [("gora_1_emblemat.stl", "modul-1-lewy: najwyzsza", [(92, 112)])],
     # 4 pionowe + 1 zapasowy
     "DO-DRUKU/modul-1-lewy/4-kolki-5szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113)])],
@@ -42,7 +42,7 @@ ZESTAWY = {
     # 4 pionowe + 4 boczne laczace moduly + 1 zapasowy
     "DO-DRUKU/modul-2-srodkowy/4-kolki-9szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113), (110, 128), (125, 128), (140, 128), (155, 128)])],
     "DO-DRUKU/modul-3-prawy/1-najnizsza.3mf": [("podstawa_prawa.stl", "modul-3-prawy: najnizsza", [(50, 80)])],
-    "DO-DRUKU/modul-3-prawy/2-srednia.3mf": [("srodek_2.stl", "modul-3-prawy: srednia", [(50, 96)])],
+    "DO-DRUKU/modul-3-prawy/2-srednia.3mf": [("srodek_2.stl", "modul-3-prawy: srednia", [(66, 96)])],
     "DO-DRUKU/modul-3-prawy/3-najwyzsza-E-po-pomiarze-wzoru.3mf": [("gora_1_emblemat.stl", "modul-3-prawy: najwyzsza", [(92, 112)])],
     # 4 pionowe + 1 zapasowy
     "DO-DRUKU/modul-3-prawy/4-kolki-5szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113)])],

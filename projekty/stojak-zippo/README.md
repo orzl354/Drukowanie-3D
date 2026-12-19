@@ -11,21 +11,16 @@ Stojak to **3 moduły obok siebie** (razem 468 × 96 × 57 mm z oparciami; schod
 
 | Moduł | Gniazda (przód-środek-tył) | Szerokość płyt (dół / środek / góra) |
 |---|---|---|
-| lewy | 3-2-1, góra E | 156 / 156 / 72 |
+| lewy | 3-2-1, góra E | 156 / 124 / 72 |
 | środkowy | **1-2-3, odwrócona piramida** | 156 / 156 / 156 |
-| prawy | 3-2-1, góra E | 156 / 156 / 72 |
+| prawy | 3-2-1, góra E | 156 / 124 / 72 |
 
-Zasada szerokości: **dwa najniższe piętra mają pełne 156 mm**, a zwęża się tylko najwyższa płyta
-bocznych modułów (72 mm, 1 gniazdo).
+Zasada szerokości: płyta nigdy nie jest węższa od tej, która na niej leży. Boczne moduły to
+piramidy 156 / 124 / 72, a środkowy ma pełne 156 mm na wszystkich piętrach, bo na górze ma 3 gniazda.
 
-**Płyta średnia (pomarańczowa) ma ścięte, płynnie zaokrąglone rogi** (R8, szkic z 2026-12-19):
-- w lewym i prawym module ścięte są **tylne** rogi: od przedniego boku płyty (8 mm od przodu)
-  skosem do przedniego rogu płyty górnej, dalej wzdłuż niej. Z góry wygląda to jak schodek piramidy,
-- w środkowym module ścięte są **przednie** rogi (28 × 28 mm). Tył zostaje pełny, z rogami R2,
-  bo leży na nim szeroka płyta górna z 3 gniazdami.
-
-W bocznych modułach kołki podstawa-środek przeszły do przodu płyty (x = 20 i 136, y = 42),
-bo w starym miejscu (tylne rogi) płyty średniej już nie ma. Wysokości, głębokości schodków i kołki boczne są we wszystkich modułach
+**Płyta średnia modułu środkowego ma ścięte przednie rogi** (28 × 28 mm), płynnie zaokrąglone R8
+(szkic z 2026-12-19). Tył zostaje pełny, z rogami R2, bo leży na nim szeroka płyta górna. W bocznych
+modułach płyta średnia jest zwykłym, skróconym prostokątem 124 mm. Wysokości, głębokości schodków i kołki boczne są we wszystkich modułach
 takie same, więc wszystko do siebie pasuje.
 
 ![Piramidy](zdjecia/render-18szt-pusty.png)
@@ -51,7 +46,7 @@ Każda płyta jest wyśrodkowana na stole A1. Instrukcja w `CZYTAJ.txt`.
 |---|---|---|
 | `1-najnizsza.3mf` (lewy, prawy) | 3 gniazda + otwory boczne od strony modułu środkowego | 156 × 96 × 27 |
 | `1-najnizsza.3mf` w środkowym | 1 gniazdo, otwory boczne po obu stronach | 156 × 96 × 27 |
-| `2-srednia.3mf` | 2 gniazda; boczne: ścięte tylne rogi, środkowy: ścięte przednie | 156 × 64 × 27 |
+| `2-srednia.3mf` | 2 gniazda; boczne 124 mm, środkowy 156 mm ze ściętym przodem | 124 (156) × 64 × 27 |
 | `3-najwyzsza-E-po-pomiarze-wzoru.3mf` (lewy, prawy) | 1 gniazdo E | 72 × 32 × 27 |
 | `3-najwyzsza.3mf` (środkowy) | 3 gniazda | 156 × 32 × 27 |
 | `4-kolki-5szt.3mf` / `4-kolki-9szt.3mf` | kołki 6×20 (środkowy ma też 4 boczne łączące moduły) | Ø6 × 20 |
@@ -177,11 +172,12 @@ dokładnie policzy slicer):
 
 | Ustawienia | Po płytach (9 płyt + 16 kołków) | Moduły w całości (3 + 4 kołki) |
 |---|---|---|
-| domyślne Bambu (2 ściany, 15 %) | ok. 450 g | ok. 375 g |
-| **3 ściany, 5 górnych warstw, 8 %** (zalecane) | **ok. 415 g** | **ok. 330 g** |
-| 3 ściany, 5 % (minimum) | ok. 385 g | ok. 295 g |
+| domyślne Bambu (2 ściany, 15 %) | ok. 460 g | ok. 380 g |
+| **3 ściany, 5 górnych warstw, 8 %** (zalecane) | **ok. 425 g** | **ok. 335 g** |
+| 3 ściany, 5 % (minimum) | ok. 390 g | ok. 300 g |
 
-(Schodek 15 mm, płyty średnie ze ściętymi rogami. Przy schodku 25 mm było ok. 500 g w całości.)
+(Schodek 15 mm, boczne piramidy 156/124/72, środkowy 156 ze ściętym przodem płyty średniej.
+Przy schodku 25 mm było ok. 500 g w całości.)
 
 **Podział na płyty kosztuje ok. 90 g więcej** niż moduły w całości: na każdym styku płyt dochodzą
 ukryte warstwy górne i dolne na całej powierzchni styku. Podział pionowy po schodkach sprawdziłem
@@ -216,7 +212,7 @@ python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R10**: cały stojak na 18 szt., A3, skala 1:2.
+`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R11**: cały stojak na 18 szt., A3, skala 1:2.
 Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z (2:1) z przekrojem pochylonego
 gniazda (warga 6, kąt 10°, szerokość 14,4, oparcie 12 nad płytą), widok izometryczny i listę 7 pozycji (płyty + 16 kołków).
 
@@ -247,7 +243,7 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk 9 płyt i 16 kołków, sprawdzenie, czy kołki dobrze siedzą (`luz_kolka = 0,2`).
-- [x] Rysunek techniczny (D3D-SZ-02 R10: płyta średnia ze ściętymi rogami, środkowy moduł odwrócony, schodek 15 mm).
+- [x] Rysunek techniczny (D3D-SZ-02 R11: boczne piramidy 156/124/72, środkowy 156 ze ściętym przodem, schodek 15 mm).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
@@ -281,3 +277,7 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
   na R2), otwory ≥ 1 mm od gniazd. Fazy płyty o nieprostokątnym obrysie robione schodkowo
   (4 × 0,2 mm), bo wersja przez minkowski() dawała zdegenerowane trójkąty w STL.
   Po płytach ok. 415 g.
+- **2026-12-19, ostateczny kształt płyt średnich:** ścięty przód zostaje tylko w module środkowym,
+  boczne wracają do skróconej płyty 124 mm (ścięte tylne rogi wycofane), a kołki wracają tam do
+  sprawdzonych pozycji (x = 26 i 130, y = 80). Kołki sprawdzone w modelu z kontrolą pozytywną,
+  płyta środkowa identyczna jak w poprzedniej wersji. Po płytach ok. 425 g.

@@ -131,9 +131,7 @@ eps        = 0.01;
 y_tyl      = 2.5 * glebokosc;            // srodek najwyzszego schodka
 // podstawa <-> srodek: pod srodkami skrajnych kolumn, w strefie bez gniazd
 kolki_ps   = [for (i = [0, kolumny - 1]) [(i + 0.5) * podzialka, y_tyl]];
-// w modulach 3-2-1 tylne rogi plyty sredniej sa sciete, wiec kolki podstawa-srodek ida do przodu
-kolki_ps_pir = [[20, glebokosc + 10], [szer - 20, glebokosc + 10]];
-function kps(u) = is_undef(u) ? kolki_ps : (u[2] < u[1] ? kolki_ps_pir : kolki_ps);
+function kps(u) = kolki_ps;    // wspolne dla wszystkich modulow
 // srodek <-> gora: miedzy kolumnami, w osi gniazd gornego schodka
 kolki_sg   = [for (i = [1 : kolumny - 1]) [i * podzialka, y_tyl]];
 // modul <-> modul: poziomo w boku podstawy, za gniazdami pierwszego schodka
@@ -153,29 +151,21 @@ function x0_plyty(n)   = (szer - szer_plyty(n)) / 2;
 // Szerokosc plyty s w module o ukladzie u: plyta nigdy nie jest wezsza od tej, ktora na niej lezy.
 // Piramida 3-2-1 -> 156 / 124 / 72; odwrocona 1-2-3 -> 156 / 156 / 156 (gorna z 3 gniazdami ma pelna
 // szerokosc, wiec srednia pod nia tez, inaczej gorna wisialaby w powietrzu).
-// 2026-12-19: dwa najnizsze pietra zawsze pelnej szerokosci (srednia plyta "ladnie zakrywa" podstawe),
-// zweza sie tylko najwyzsza plyta.
-pelna_srednia = true;
+// (2026-12-19 byla krotko wersja z pelna plyta srednia w bocznych modulach - wycofana na prosbe
+//  Tomka: boczne moduly maja skrocona plyte srednia 124 mm, srodkowy pelna ze scietymi przednimi rogami)
 
-// KSZTALT PLYTY SREDNIEJ (szkic Tomka 2026-12-19): sciete rogi, plynnie zaokraglone.
-//  - modul 3-2-1: sciete TYLNE rogi, od przedniego boku plyty do przedniego rogu plyty gornej
-//    (z gory wyglada jak schodek piramidy),
-//  - modul 1-2-3: sciete PRZEDNIE rogi (plyta gorna jest szeroka i potrzebuje podparcia z tylu).
-sc_bok_przod = 8;     // 3-2-1: ile bocznej krawedzi zostaje z przodu, zanim zaczyna sie skos
-sc_margines  = 10;    // 3-2-1: o ile plyta srednia wystaje z boku poza plyte gorna
-sc_przod_x   = 28;    // 1-2-3: sciecie przedniego rogu - szerokosc
-sc_przod_y   = 28;    // 1-2-3: sciecie przedniego rogu - glebokosc (<= glebokosc: gorna plyta podparta)
-sc_r         = 8;     // promien zaokraglenia rogow (wypuklych i wkleslych)
+// KSZTALT PLYTY SREDNIEJ MODULU 1-2-3 (szkic Tomka 2026-12-19): sciete PRZEDNIE rogi, plynnie
+// zaokraglone R8. Tyl zostaje pelny (rogi R2), bo lezy na nim szeroka plyta gorna z 3 gniazdami.
+// Moduly 3-2-1 maja zwykla prostokatna, skrocona plyte srednia (124 mm).
+sc_przod_x   = 28;    // sciecie przedniego rogu - szerokosc
+sc_przod_y   = 28;    // sciecie przedniego rogu - glebokosc (<= glebokosc: gorna plyta podparta)
+sc_r         = 8;     // promien zaokraglenia rogow
+function ma_ksztalt(u) = !is_undef(u) && u[0] < u[1];      // plyta srednia ze scietym przodem?
 // obrys plyty sredniej (2D, wspolrzedne plyty: x 0..szer, y 0..2*glebokosc)
 function ksztalt_sredniej_pkt(u) =
     let(L = 2 * glebokosc, W = szer)
-    (u[2] < u[1]) ?
-        let(xa = x0_mod(u, 2) - sc_margines, xb = W - xa)
-        [[0, 0], [W, 0], [W, sc_bok_przod], [xb, glebokosc], [xb, L], [xa, L], [xa, glebokosc], [0, sc_bok_przod]]
-    : (u[0] < u[1]) ?
-        [[sc_przod_x, 0], [W - sc_przod_x, 0], [W, sc_przod_y], [W, L], [0, L], [0, sc_przod_y]]
-    : [[0, 0], [W, 0], [W, L], [0, L]];
-function szer_mod(u, s) = (pelna_srednia && s <= 1) ? szer : max([for (k = [s : 2]) szer_plyty(u[k])]);
+    [[sc_przod_x, 0], [W - sc_przod_x, 0], [W, sc_przod_y], [W, L], [0, L], [0, sc_przod_y]];
+function szer_mod(u, s) = max([for (k = [s : 2]) szer_plyty(u[k])]);
 function x0_mod(u, s)   = (szer - szer_mod(u, s)) / 2;
 uklad_9 = [3, 3, 3];    // dawna wersja na 9 szt.
 
@@ -346,10 +336,9 @@ module plyta_ksztalt(h) {
 
 module ksztalt_sredniej(u) {
     offset(r = sc_r) offset(r = -2 * sc_r) offset(r = sc_r) polygon(ksztalt_sredniej_pkt(u));
-    // 1-2-3: tylna polowa pod szeroka plyta gorna ma zwykle rogi R2 jak plyta gorna,
+    // tylna polowa pod szeroka plyta gorna ma zwykle rogi R2 jak plyta gorna,
     // inaczej zaokraglenie R8 zostawiloby rogi plyty gornej bez podparcia
-    if (u[0] < u[1] && u[2] >= u[1])
-        translate([0, glebokosc]) zaokr_prost(szer, glebokosc, promien);
+    translate([0, glebokosc]) zaokr_prost(szer, glebokosc, promien);
 }
 
 module srodek(n = 3, kolki = true, w = undef, u = undef) {
@@ -357,7 +346,7 @@ module srodek(n = 3, kolki = true, w = undef, u = undef) {
     y0 = glebokosc;
     difference() {
         union() {
-            if (!is_undef(u) && pelna_srednia) plyta_ksztalt(plyta_h) ksztalt_sredniej(u);
+            if (ma_ksztalt(u)) plyta_ksztalt(plyta_h) ksztalt_sredniej(u);
             else translate([(szer - w_) / 2, 0, 0]) plyta(w_, 2 * glebokosc, plyta_h);
             rzad_oparc(1, y0, plyta_h, n);
         }
@@ -482,7 +471,7 @@ else if (czesc == "gora18")          stojak18();
 else if (czesc == "podstawa_lewa")     podstawa(uklad_A[0], otw_l = false, otw_p = true, u = uklad_A);
 else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p = true, u = uklad_B);
 else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false, u = uklad_A);
-else if (czesc == "srodek_2")          srodek(2, w = szer_mod(uklad_A, 1), u = uklad_A);   // moduly lewy i prawy (tylne rogi sciete)
+else if (czesc == "srodek_2")          srodek(2, w = szer_mod(uklad_A, 1), u = uklad_A);   // moduly lewy i prawy (124 mm)
 else if (czesc == "srodek_2_srodkowy") srodek(2, w = szer_mod(uklad_B, 1), u = uklad_B);   // modul srodkowy (przednie rogi sciete)
 // wersja koncowa: 3 moduly, kazdy jednym wydrukiem
 else if (czesc == "modul_lewy")      modul_lity(uklad_A, false, true, emb_gora = true);
