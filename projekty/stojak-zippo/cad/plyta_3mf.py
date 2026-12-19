@@ -37,7 +37,7 @@ ZESTAWY = {
     # 4 pionowe + 1 zapasowy
     "DO-DRUKU/modul-1-lewy/4-kolki-5szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113)])],
     "DO-DRUKU/modul-2-srodkowy/1-najnizsza.3mf": [("podstawa_srodkowa.stl", "modul-2-srodkowy: najnizsza", [(50, 80)])],
-    "DO-DRUKU/modul-2-srodkowy/2-srednia.3mf": [("srodek_2.stl", "modul-2-srodkowy: srednia", [(50, 96)])],
+    "DO-DRUKU/modul-2-srodkowy/2-srednia.3mf": [("srodek_2_srodkowy.stl", "modul-2-srodkowy: srednia (sciete przednie rogi)", [(50, 96)])],
     "DO-DRUKU/modul-2-srodkowy/3-najwyzsza.3mf": [("gora_3.stl", "modul-2-srodkowy: najwyzsza, 3 gniazda", [(50, 112)])],
     # 4 pionowe + 4 boczne laczace moduly + 1 zapasowy
     "DO-DRUKU/modul-2-srodkowy/4-kolki-9szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113), (110, 128), (125, 128), (140, 128), (155, 128)])],
@@ -61,7 +61,7 @@ ZESTAWY = {
     ],
     "stojak18-plyty-modul-srodkowy.3mf": [
         ("podstawa_srodkowa.stl", "1 podstawa srodkowa (1 gniazdo)", [(70, 8)]),
-        ("srodek_2.stl",          "2 srodek (2 gniazda)",            [(70, 110)]),
+        ("srodek_2_srodkowy.stl", "2 srodek (2 gniazda)",            [(70, 110)]),
         ("gora_3.stl",            "3 gora (3 gniazda)",              [(70, 180)]),
         ("kolek.stl",             "4 kolek",                         KOLKI_8),
     ],

@@ -86,6 +86,7 @@ oparcie_h    = 12;   // ile oparcie wystaje ponad plyte (mierzone pionowo)
 oparcie_szer = 30;   // szerokosc oparcia
 oparcie_gr   = 4;    // grubosc oparcia (prostopadle do jego powierzchni) - ok. 10 perymetrow
 faza_gniazda = 1.0;  // rozszerzenie wejscia gniazda - latwiej wlozyc, ladniej wyglada
+lejek_cofniecie = 0.05;  // techniczne: odsuniecie dolu lejka fazy od scian kieszeni (szczelna siatka STL)
 
 promien    = 2.0;    // zaokraglenie pionowych krawedzi plyt
 faza       = 0.8;    // faza gornej i dolnej krawedzi plyt (dolna = kompensacja "stopy sloniowej")
@@ -130,6 +131,9 @@ eps        = 0.01;
 y_tyl      = 2.5 * glebokosc;            // srodek najwyzszego schodka
 // podstawa <-> srodek: pod srodkami skrajnych kolumn, w strefie bez gniazd
 kolki_ps   = [for (i = [0, kolumny - 1]) [(i + 0.5) * podzialka, y_tyl]];
+// w modulach 3-2-1 tylne rogi plyty sredniej sa sciete, wiec kolki podstawa-srodek ida do przodu
+kolki_ps_pir = [[20, glebokosc + 10], [szer - 20, glebokosc + 10]];
+function kps(u) = is_undef(u) ? kolki_ps : (u[2] < u[1] ? kolki_ps_pir : kolki_ps);
 // srodek <-> gora: miedzy kolumnami, w osi gniazd gornego schodka
 kolki_sg   = [for (i = [1 : kolumny - 1]) [i * podzialka, y_tyl]];
 // modul <-> modul: poziomo w boku podstawy, za gniazdami pierwszego schodka
@@ -152,6 +156,25 @@ function x0_plyty(n)   = (szer - szer_plyty(n)) / 2;
 // 2026-12-19: dwa najnizsze pietra zawsze pelnej szerokosci (srednia plyta "ladnie zakrywa" podstawe),
 // zweza sie tylko najwyzsza plyta.
 pelna_srednia = true;
+
+// KSZTALT PLYTY SREDNIEJ (szkic Tomka 2026-12-19): sciete rogi, plynnie zaokraglone.
+//  - modul 3-2-1: sciete TYLNE rogi, od przedniego boku plyty do przedniego rogu plyty gornej
+//    (z gory wyglada jak schodek piramidy),
+//  - modul 1-2-3: sciete PRZEDNIE rogi (plyta gorna jest szeroka i potrzebuje podparcia z tylu).
+sc_bok_przod = 8;     // 3-2-1: ile bocznej krawedzi zostaje z przodu, zanim zaczyna sie skos
+sc_margines  = 10;    // 3-2-1: o ile plyta srednia wystaje z boku poza plyte gorna
+sc_przod_x   = 28;    // 1-2-3: sciecie przedniego rogu - szerokosc
+sc_przod_y   = 28;    // 1-2-3: sciecie przedniego rogu - glebokosc (<= glebokosc: gorna plyta podparta)
+sc_r         = 8;     // promien zaokraglenia rogow (wypuklych i wkleslych)
+// obrys plyty sredniej (2D, wspolrzedne plyty: x 0..szer, y 0..2*glebokosc)
+function ksztalt_sredniej_pkt(u) =
+    let(L = 2 * glebokosc, W = szer)
+    (u[2] < u[1]) ?
+        let(xa = x0_mod(u, 2) - sc_margines, xb = W - xa)
+        [[0, 0], [W, 0], [W, sc_bok_przod], [xb, glebokosc], [xb, L], [xa, L], [xa, glebokosc], [0, sc_bok_przod]]
+    : (u[0] < u[1]) ?
+        [[sc_przod_x, 0], [W - sc_przod_x, 0], [W, sc_przod_y], [W, L], [0, L], [0, sc_przod_y]]
+    : [[0, 0], [W, 0], [W, L], [0, L]];
 function szer_mod(u, s) = (pelna_srednia && s <= 1) ? szer : max([for (k = [s : 2]) szer_plyty(u[k])]);
 function x0_mod(u, s)   = (szer - szer_mod(u, s)) / 2;
 uklad_9 = [3, 3, 3];    // dawna wersja na 9 szt.
@@ -168,7 +191,7 @@ for (u = [uklad_A, uklad_B, uklad_9])
 // piramida: kolki (z zapasem na scianke 2 mm) musza byc w obrysie wezszej plyty, na ktorej siedza
 function w_plycie(x, u, s) = x - otw_d / 2 - 2 >= x0_mod(u, s) && x + otw_d / 2 + 2 <= x0_mod(u, s) + szer_mod(u, s);
 for (u = [uklad_A, uklad_B, uklad_9]) {
-    for (k = kolki_ps) assert(w_plycie(k[0], u, 1), str("Kolek podstawa-srodek wychodzi poza plyte srodkowa: ", u));
+    for (k = kps(u)) assert(w_plycie(k[0], u, 1), str("Kolek podstawa-srodek wychodzi poza plyte srodkowa: ", u));
     for (k = kolki_sg) assert(w_plycie(k[0], u, 2), str("Kolek srodek-gora wychodzi poza plyte gorna: ", u));
 }
 
@@ -227,9 +250,11 @@ module gniazdo(cx, cy, h, emb = false) {
         // dol lejka: przekroj kieszeni na glebokosci fazy, cofniety o 0.02 mm do srodka,
         // zeby sciany lejka nie pokrywaly sie ze scianami kieszeni (szczelna siatka)
         translate([0, 0, h - faza_gniazda]) linear_extrude(eps)
-            offset(delta = -0.02) projection(cut = true)
+            offset(delta = -lejek_cofniecie) projection(cut = true)
                 translate([0, 0, -(h - faza_gniazda)]) kieszen_w_plycie(cx, cy, h, emb);
-        translate([0, 0, h]) linear_extrude(eps)
+        // gora lejka: obrys otworu poszerzony o faze, wyciagniety 1 mm PONAD blat - zeby lejek
+        // nie mial sciany w plaszczyznie blatu (wspolna plaszczyzna = zdublowane sciany w STL)
+        translate([0, 0, h]) linear_extrude(1)
             offset(r = faza_gniazda) projection(cut = true)
                 translate([0, 0, -h]) kieszen_w_plycie(cx, cy, h, emb);
     }
@@ -289,12 +314,12 @@ module otwor_lza(d, l) {
 
 // PODSTAWA: 3 schodki glebokosci, gniazda tylko na pierwszym (n sztuk).
 // otw_l / otw_p - poziome otwory na kolki laczace z modulem po lewej / prawej
-module podstawa(n = 3, otw_l = false, otw_p = false, kolki = true) {
+module podstawa(n = 3, otw_l = false, otw_p = false, kolki = true, u = undef) {
     y0 = 0;
     difference() {
         union() { plyta(szer, 3 * glebokosc, plyta_h); rzad_oparc(0, y0, plyta_h, n); }
         rzad_gniazd(0, y0, plyta_h, n);
-        if (kolki) for (p = kolki_ps) otwor_pion(p, y0, plyta_h, true);
+        if (kolki) for (p = kps(u)) otwor_pion(p, y0, plyta_h, true);
         for (y = kolki_bok) {
             if (otw_p) translate([szer - otwor_gl, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
             if (otw_l) translate([-eps, y, plyta_h / 2]) otwor_lza(otw_d, otwor_gl + eps);
@@ -303,13 +328,41 @@ module podstawa(n = 3, otw_l = false, otw_p = false, kolki = true) {
 }
 
 // SRODEK: 2 schodki glebokosci, lezy na tylnej czesci podstawy
-module srodek(n = 3, kolki = true, w = undef) {
+// plyta o dowolnym obrysie 2D (dzieci), z fazami gora/dol jak plyta().
+// Faza jest schodkowa, z plasterkow o wysokosci warstwy (0.2 mm) - drukarka i tak drukuje
+// faze jako takie schodki. (Wersja z minkowski() dawala zdegenerowane trojkaty w STL.)
+faza_krok = 0.2;
+module plyta_ksztalt(h) {
+    n = round(faza / faza_krok);
+    union() {
+        translate([0, 0, faza]) linear_extrude(h - 2 * faza) children();
+        for (k = [0 : n - 1]) {
+            d = faza - k * faza_krok;                 // ile cofnac obrys na tej wysokosci
+            translate([0, 0, k * faza_krok]) linear_extrude(faza_krok + eps) offset(delta = -d) children();
+            translate([0, 0, h - (k + 1) * faza_krok - eps]) linear_extrude(faza_krok + eps) offset(delta = -d) children();
+        }
+    }
+}
+
+module ksztalt_sredniej(u) {
+    offset(r = sc_r) offset(r = -2 * sc_r) offset(r = sc_r) polygon(ksztalt_sredniej_pkt(u));
+    // 1-2-3: tylna polowa pod szeroka plyta gorna ma zwykle rogi R2 jak plyta gorna,
+    // inaczej zaokraglenie R8 zostawiloby rogi plyty gornej bez podparcia
+    if (u[0] < u[1] && u[2] >= u[1])
+        translate([0, glebokosc]) zaokr_prost(szer, glebokosc, promien);
+}
+
+module srodek(n = 3, kolki = true, w = undef, u = undef) {
     w_ = is_undef(w) ? szer_plyty(n) : w;    // szerokosc plyty (domyslnie wg liczby gniazd)
     y0 = glebokosc;
     difference() {
-        union() { translate([(szer - w_) / 2, 0, 0]) plyta(w_, 2 * glebokosc, plyta_h); rzad_oparc(1, y0, plyta_h, n); }
+        union() {
+            if (!is_undef(u) && pelna_srednia) plyta_ksztalt(plyta_h) ksztalt_sredniej(u);
+            else translate([(szer - w_) / 2, 0, 0]) plyta(w_, 2 * glebokosc, plyta_h);
+            rzad_oparc(1, y0, plyta_h, n);
+        }
         rzad_gniazd(1, y0, plyta_h, n);
-        if (kolki) for (p = kolki_ps) otwor_pion(p, y0, plyta_h, false);
+        if (kolki) for (p = kps(u)) otwor_pion(p, y0, plyta_h, false);
         if (kolki) for (p = kolki_sg) otwor_pion(p, y0, plyta_h, true);
     }
 }
@@ -331,8 +384,8 @@ module gora(n = 3, emb = false, kolki = true, w = undef) {
 // na wysokosci 25 i 50 mm - tylko 2 zmiany na caly modul, a nie na kazdej warstwie.
 module modul_lity(uklad, otw_l = false, otw_p = false, emb_gora = false) {
     union() {
-        podstawa(uklad[0], otw_l, otw_p, kolki = false);
-        translate([0, glebokosc, plyta_h]) srodek(uklad[1], kolki = false, w = szer_mod(uklad, 1));
+        podstawa(uklad[0], otw_l, otw_p, kolki = false, u = uklad);
+        translate([0, glebokosc, plyta_h]) srodek(uklad[1], kolki = false, w = szer_mod(uklad, 1), u = uklad);
         translate([0, 2 * glebokosc, 2 * plyta_h]) gora(uklad[2], emb_gora, kolki = false, w = szer_mod(uklad, 2));
     }
 }
@@ -390,8 +443,8 @@ module atrapa() {
 // Jeden modul. kolory = [podstawa, srodek, gora]
 module modul(uklad = uklad_9, otw_l = false, otw_p = false, rozsun = 0, z_atrapami = true,
              kolory = ["BurlyWood", "Peru", "Sienna"], emb_gora = false) {
-    color(kolory[0]) podstawa(uklad[0], otw_l, otw_p);
-    color(kolory[1]) translate([0, glebokosc, plyta_h + rozsun]) srodek(uklad[1], w = szer_mod(uklad, 1));
+    color(kolory[0]) podstawa(uklad[0], otw_l, otw_p, u = uklad);
+    color(kolory[1]) translate([0, glebokosc, plyta_h + rozsun]) srodek(uklad[1], w = szer_mod(uklad, 1), u = uklad);
     color(kolory[2]) translate([0, 2 * glebokosc, 2 * (plyta_h + rozsun)]) gora(uklad[2], emb_gora, w = szer_mod(uklad, 2));
     if (z_atrapami)
         for (s = [0 : 2], i = [0 : uklad[s] - 1])
@@ -401,7 +454,7 @@ module modul(uklad = uklad_9, otw_l = false, otw_p = false, rozsun = 0, z_atrapa
                 rotate([-kat_pochylenia, 0, 0]) translate([0, (gn_y - zippo_grub) / 2, 0])
                     atrapa();
     if (rozsun > 0) {
-        color("Ivory") for (p = kolki_ps)
+        color("Ivory") for (p = kps(uklad))
             translate([p[0], p[1], plyta_h + rozsun / 2 - kolek_l / 2]) kolek();
         color("Ivory") for (p = kolki_sg)
             translate([p[0], p[1], 2 * plyta_h + 1.5 * rozsun - kolek_l / 2]) kolek();
@@ -426,10 +479,11 @@ if (czesc == "stojak18")             stojak18();
 else if (czesc == "pusty18")         stojak18(z_atrapami = false);
 else if (czesc == "rozstrzel18")     stojak18(odstep = 45, rozsun = 45, z_atrapami = false);
 else if (czesc == "gora18")          stojak18();
-else if (czesc == "podstawa_lewa")     podstawa(uklad_A[0], otw_l = false, otw_p = true);
-else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p = true);
-else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false);
-else if (czesc == "srodek_2")        srodek(2, w = szer_mod(uklad_A, 1));   // wszystkie 3 moduly (156 mm)
+else if (czesc == "podstawa_lewa")     podstawa(uklad_A[0], otw_l = false, otw_p = true, u = uklad_A);
+else if (czesc == "podstawa_srodkowa") podstawa(uklad_B[0], otw_l = true,  otw_p = true, u = uklad_B);
+else if (czesc == "podstawa_prawa")    podstawa(uklad_A[0], otw_l = true,  otw_p = false, u = uklad_A);
+else if (czesc == "srodek_2")          srodek(2, w = szer_mod(uklad_A, 1), u = uklad_A);   // moduly lewy i prawy (tylne rogi sciete)
+else if (czesc == "srodek_2_srodkowy") srodek(2, w = szer_mod(uklad_B, 1), u = uklad_B);   // modul srodkowy (przednie rogi sciete)
 // wersja koncowa: 3 moduly, kazdy jednym wydrukiem
 else if (czesc == "modul_lewy")      modul_lity(uklad_A, false, true, emb_gora = true);
 else if (czesc == "modul_srodkowy")  modul_lity(uklad_B, true, true);

@@ -15,9 +15,17 @@ Stojak to **3 moduły obok siebie** (razem 468 × 96 × 57 mm z oparciami; schod
 | środkowy | **1-2-3, odwrócona piramida** | 156 / 156 / 156 |
 | prawy | 3-2-1, góra E | 156 / 156 / 72 |
 
-Zasada szerokości: **dwa najniższe piętra mają zawsze pełne 156 mm** (płyta średnia ładnie
-zakrywa podstawę), a zwęża się tylko najwyższa płyta bocznych modułów (72 mm, 1 gniazdo).
-Płyta średnia jest we wszystkich trzech modułach ta sama. Wysokości, głębokości schodków i kołki boczne są we wszystkich modułach
+Zasada szerokości: **dwa najniższe piętra mają pełne 156 mm**, a zwęża się tylko najwyższa płyta
+bocznych modułów (72 mm, 1 gniazdo).
+
+**Płyta średnia (pomarańczowa) ma ścięte, płynnie zaokrąglone rogi** (R8, szkic z 2026-12-19):
+- w lewym i prawym module ścięte są **tylne** rogi: od przedniego boku płyty (8 mm od przodu)
+  skosem do przedniego rogu płyty górnej, dalej wzdłuż niej. Z góry wygląda to jak schodek piramidy,
+- w środkowym module ścięte są **przednie** rogi (28 × 28 mm). Tył zostaje pełny, z rogami R2,
+  bo leży na nim szeroka płyta górna z 3 gniazdami.
+
+W bocznych modułach kołki podstawa-środek przeszły do przodu płyty (x = 20 i 136, y = 42),
+bo w starym miejscu (tylne rogi) płyty średniej już nie ma. Wysokości, głębokości schodków i kołki boczne są we wszystkich modułach
 takie same, więc wszystko do siebie pasuje.
 
 ![Piramidy](zdjecia/render-18szt-pusty.png)
@@ -43,7 +51,7 @@ Każda płyta jest wyśrodkowana na stole A1. Instrukcja w `CZYTAJ.txt`.
 |---|---|---|
 | `1-najnizsza.3mf` (lewy, prawy) | 3 gniazda + otwory boczne od strony modułu środkowego | 156 × 96 × 27 |
 | `1-najnizsza.3mf` w środkowym | 1 gniazdo, otwory boczne po obu stronach | 156 × 96 × 27 |
-| `2-srednia.3mf` | 2 gniazda, we wszystkich modułach ta sama | 156 × 64 × 27 |
+| `2-srednia.3mf` | 2 gniazda; boczne: ścięte tylne rogi, środkowy: ścięte przednie | 156 × 64 × 27 |
 | `3-najwyzsza-E-po-pomiarze-wzoru.3mf` (lewy, prawy) | 1 gniazdo E | 72 × 32 × 27 |
 | `3-najwyzsza.3mf` (środkowy) | 3 gniazda | 156 × 32 × 27 |
 | `4-kolki-5szt.3mf` / `4-kolki-9szt.3mf` | kołki 6×20 (środkowy ma też 4 boczne łączące moduły) | Ø6 × 20 |
@@ -169,12 +177,11 @@ dokładnie policzy slicer):
 
 | Ustawienia | Po płytach (9 płyt + 16 kołków) | Moduły w całości (3 + 4 kołki) |
 |---|---|---|
-| domyślne Bambu (2 ściany, 15 %) | ok. 485 g | ok. 395 g |
-| **3 ściany, 5 górnych warstw, 8 %** (zalecane) | **ok. 445 g** | **ok. 345 g** |
-| 3 ściany, 5 % (minimum) | ok. 410 g | ok. 305 g |
+| domyślne Bambu (2 ściany, 15 %) | ok. 450 g | ok. 375 g |
+| **3 ściany, 5 górnych warstw, 8 %** (zalecane) | **ok. 415 g** | **ok. 330 g** |
+| 3 ściany, 5 % (minimum) | ok. 385 g | ok. 295 g |
 
-(Schodek 15 mm, płyty średnie pełnej szerokości. Z węższymi płytami średnimi było ok. 425 g,
-przy schodku 25 mm ok. 500 g w całości.)
+(Schodek 15 mm, płyty średnie ze ściętymi rogami. Przy schodku 25 mm było ok. 500 g w całości.)
 
 **Podział na płyty kosztuje ok. 90 g więcej** niż moduły w całości: na każdym styku płyt dochodzą
 ukryte warstwy górne i dolne na całej powierzchni styku. Podział pionowy po schodkach sprawdziłem
@@ -209,7 +216,7 @@ python3 cad/plyta_3mf.py
 ```
 
 ## Rysunek techniczny
-`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R9**: cały stojak na 18 szt., A3, skala 1:2.
+`rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R10**: cały stojak na 18 szt., A3, skala 1:2.
 Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z (2:1) z przekrojem pochylonego
 gniazda (warga 6, kąt 10°, szerokość 14,4, oparcie 12 nad płytą), widok izometryczny i listę 7 pozycji (płyty + 16 kołków).
 
@@ -240,7 +247,7 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [x] Układ 18 szt. według szkicu: 3 moduły, 3-2-1 / 1-2-3 / 3-2-1.
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk 9 płyt i 16 kołków, sprawdzenie, czy kołki dobrze siedzą (`luz_kolka = 0,2`).
-- [x] Rysunek techniczny (D3D-SZ-02 R9: 2 dolne piętra 156 mm, środkowy moduł odwrócony, schodek 15 mm, kołki 6×20).
+- [x] Rysunek techniczny (D3D-SZ-02 R10: płyta średnia ze ściętymi rogami, środkowy moduł odwrócony, schodek 15 mm).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
@@ -266,3 +273,11 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - **2026-12-19, płyta średnia pełnej szerokości:** w bocznych modułach płyta średnia 124 → 156 mm,
   żeby ładnie zakrywała podstawę. Zwęża się już tylko najwyższa płyta (72 mm). Wszystkie trzy płyty
   średnie są identyczne (`srodek_2`). Koszt: ok. +20 g, po płytach ok. 445 g.
+- **2026-12-19, ścięte rogi płyty średniej (szkic z liniami):** boczne moduły mają ścięte tylne
+  rogi, środkowy przednie, wszystkie zaokrąglone R8. Kołki podstawa-środek w bocznych modułach
+  przeniesione do przodu. Sprawdzone w modelu (każde z kontrolą pozytywną): kołki trafiają
+  w otwory, mają ≥ 2 mm ścianki w obrysie płyty, płyta górna jest w całości podparta (to wyłapało
+  błąd: rogi R8 z tyłu modułu środkowego zostawiały narożniki płyty górnej w powietrzu, poprawione
+  na R2), otwory ≥ 1 mm od gniazd. Fazy płyty o nieprostokątnym obrysie robione schodkowo
+  (4 × 0,2 mm), bo wersja przez minkowski() dawała zdegenerowane trójkąty w STL.
+  Po płytach ok. 415 g.

@@ -5,7 +5,7 @@ W kazdym folderze 4 pliki (1-najnizsza, 2-srednia, 3-najwyzsza, 4-kolki).
 
   modul lewy i prawy  (3-2-1):          plyty 156 x 96 / 156 x 64 /  72 x 32
   modul srodkowy      (odwrocony 1-2-3): plyty 156 x 96 / 156 x 64 / 156 x 32
-  plyta srednia (2-srednia) jest we wszystkich modulach taka sama
+  plyta srednia ma sciete zaokraglone rogi: w bocznych tylne, w srodkowym przednie
   kolki 6 x 20 (w srodkowym folderze tez 4 boczne laczace moduly)
 
 UWAGA: w module lewym i prawym najwyzsza plyta ma gniazdo E na zapalniczke
