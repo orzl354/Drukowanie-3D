@@ -211,6 +211,22 @@ Lista wszystkich części i podglądów jest na górze pliku. Pliki 3MF składa 
 python3 cad/plyta_3mf.py
 ```
 
+## Instrukcja składania
+`instrukcja/instrukcja-skladania.pdf`: 5 stron A4 z renderami, do dołączenia do prezentu albo sprzedaży.
+Zawiera: części z oznaczeniami (L1–L3, S1–S3, P1–P3 i 16 kołków), jak rozpoznać płyty, składanie
+modułu środkowego, modułów bocznych i łączenie modułów, wkładanie zapalniczek, pielęgnację (PLA mięknie
+w ok. 60 °C) i co zrobić, gdy kołek jest za ciasny albo za luźny. Podglądy stron: `instrukcja/podglad-strona-*.png`.
+
+Nazwy „Zippo” używam tylko opisowo („pasuje do zapalniczek typu Zippo”), bo to zastrzeżony znak.
+
+Instrukcję generuje skrypt (rendery z `cad/instrukcja_widoki.scad`), więc po zmianie modelu
+wystarczy go uruchomić ponownie:
+```bash
+python3 cad/instrukcja.py
+```
+
+![Strona 2](instrukcja/podglad-strona-2.png)
+
 ## Rysunek techniczny
 `rysunek/stojak-18szt-A3.pdf` (i `.png`), nr **D3D-SZ-02 R11**: cały stojak na 18 szt., A3, skala 1:2.
 Zawiera widok z przodu, widok z góry, przekroje A-A i B-B, szczegół Z (2:1) z przekrojem pochylonego
@@ -244,6 +260,7 @@ Potrzebują `matplotlib`, `pillow` i OpenSCAD (render izometryczny).
 - [ ] Pomiar zapalniczek ze wzorem (`emblemat_grub`, `emblemat_szer`) i próbka `test_gniazdo_emblemat`.
 - [ ] Druk 9 płyt i 16 kołków, sprawdzenie, czy kołki dobrze siedzą (`luz_kolka = 0,2`).
 - [x] Rysunek techniczny (D3D-SZ-02 R11: boczne piramidy 156/124/72, środkowy 156 ze ściętym przodem, schodek 15 mm).
+- [x] Instrukcja składania (PDF).
 - [ ] Złożenie i zdjęcia do `zdjecia/`.
 
 ## Wnioski
