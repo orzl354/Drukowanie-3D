@@ -17,7 +17,8 @@ USTAWIENIA (Bambu Studio):
   Wytrzymalosc: 3 sciany, 5 gornych warstw, 3 dolne, wypelnienie 8% Gyroid
   bez podpor, plyta lezy spodem na stole tak jak sie wczyta
 
-ZACZNIJ OD: kolki + 1-najnizsza modulu srodkowego -> sprawdz kolek w otworze.
+ZACZNIJ OD: kolki (kolki-caly-zestaw-18szt.3mf = wszystkie naraz, wtedy pliki 4-kolki w folderach
+  modulow pomin) + 1-najnizsza modulu srodkowego -> sprawdz kolek w otworze.
   lata      -> kropla kleju
   za ciasno -> rozwierc otwor wiertlem 6,5
 

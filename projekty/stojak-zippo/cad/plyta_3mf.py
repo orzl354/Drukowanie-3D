@@ -46,6 +46,10 @@ ZESTAWY = {
     "DO-DRUKU/modul-3-prawy/3-najwyzsza-E-po-pomiarze-wzoru.3mf": [("gora_1_emblemat.stl", "modul-3-prawy: najwyzsza", [(92, 112)])],
     # 4 pionowe + 1 zapasowy
     "DO-DRUKU/modul-3-prawy/4-kolki-5szt.3mf": [("kolek.stl", "kolek 6x20", [(110, 113), (125, 113), (140, 113), (155, 113), (170, 113)])],
+    # wszystkie kolki do calego stojaka naraz: 12 pionowych + 4 boczne + 2 zapasowe, siatka 6 x 3 na srodku stolu
+    "DO-DRUKU/kolki-caly-zestaw-18szt.3mf": [
+        ("kolek.stl", "kolek 6x20", [(90 + 15 * i, 105 + 15 * j) for j in range(3) for i in range(6)]),
+    ],
     # wersja z plyt (3 plyty na modul + kolki pionowe)
     "stojak-9szt-komplet.3mf": [
         ("podstawa.stl", "1 podstawa", [(60, 8)]),
