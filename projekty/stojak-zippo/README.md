@@ -213,6 +213,7 @@ python3 cad/plyta_3mf.py
 
 ## Instrukcja składania
 `instrukcja/instrukcja-skladania.pdf`: 5 stron A4 z renderami, do dołączenia do prezentu albo sprzedaży.
+`instrukcja/instrukcja-1-strona.pdf`: skrócona wersja na jedną kartkę A4 (do wydruku i włożenia do pudełka).
 Zawiera: części z oznaczeniami (L1–L3, S1–S3, P1–P3 i 16 kołków), jak rozpoznać płyty, składanie
 modułu środkowego, modułów bocznych i łączenie modułów, wkładanie zapalniczek, pielęgnację (PLA mięknie
 w ok. 60 °C) i co zrobić, gdy kołek jest za ciasny albo za luźny. Podglądy stron: `instrukcja/podglad-strona-*.png`.

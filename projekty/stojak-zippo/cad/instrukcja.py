@@ -236,6 +236,108 @@ with PdfPages(WYJ / "instrukcja-skladania.pdf") as pdf:
     pdf.savefig(fig)
     plt.close(fig)
 
+# ---------- wersja na 1 kartkę A4 (do pudełka) ----------
+def krok_maly(ax, nr, x, y, tytul):
+    ax.add_patch(plt.Circle((x + 3.2, y - 2.6), 3.2, color=BRAZ))
+    ax.text(x + 3.2, y - 2.7, str(nr), color="white", fontsize=9, weight="bold", ha="center", va="center")
+    ax.text(x + 8.5, y, tytul, fontsize=10, weight="bold", va="top", color=BRAZ)
+
+
+def linie(ax, x, y, ls, fs=7.6, od=3.6):
+    for i, l in enumerate(ls):
+        ax.text(x, y - i * od, l, fontsize=fs, va="top", ha="left")
+    return y - len(ls) * od
+
+
+fig, ax = nowa_strona()
+# nagłówek
+ax.text(105, 288, "Stojak na 18 zapalniczek · instrukcja składania", fontsize=16, weight="bold",
+        ha="center", va="top", color=BRAZ)
+ax.text(105, 280, f"3 moduły × 3 płyty + 16 kołków Ø{KD:.0f}×{KL:.0f} mm  ·  ok. 10 minut  ·  bez narzędzi  ·  "
+        f"pasuje do zapalniczek typu Zippo (ok. {ZX:.0f}×{ZY:.0f}×{ZW:.0f} mm)", fontsize=7.6, ha="center", va="top",
+        color="0.3")
+ax.plot([12, 198], [275, 275], color=BRAZ, lw=0.8)
+
+# części
+ax.text(12, 271, "Części", fontsize=11, weight="bold", va="top", color=BRAZ)
+obraz(ax, "zestaw", 10, 212, 112, 56)
+linie(ax, 126, 268, [
+    "Litera = moduł: L lewy, S środkowy, P prawy.",
+    "Cyfra = piętro: 1 najniższe, 2 średnie, 3 najwyższe.",
+    "",
+    "L1, P1: 3 gniazda; otwory w boku: L1 po prawej,",
+    "             P1 po lewej.",
+    "S1: 1 gniazdo, otwory w obu bokach.",
+    "L2 = P2: węższe, 2 gniazda.",
+    "S2: szeroka, ścięte przednie rogi, 2 gniazda.",
+    "L3 = P3: małe, 1 gniazdo.   S3: szeroka, 3 gniazda.",
+    "",
+    "Płyta pasuje tylko w jednym położeniu (kołki są z tyłu).",
+], fs=7.4, od=3.5)
+ax.plot([12, 198], [208, 208], color="0.8", lw=0.5)
+
+# krok 1-2
+krok_maly(ax, 1, 12, 204, "Sprawdź kołek")
+linie(ax, 20.5, 197, [
+    "Kołek ma wejść w otwór z lekkim oporem,",
+    "palcami. Nie wbijaj na siłę (patrz niżej).",
+])
+krok_maly(ax, 2, 12, 186, "Złóż moduł środkowy (S)")
+linie(ax, 20.5, 179, [
+    "S1 gniazdami do góry → 2 kołki w otwory",
+    "z tyłu, do połowy → nałóż S2 i dociśnij",
+    "→ 2 kołki w otwory z tyłu S2 → nałóż S3.",
+])
+obraz(ax, "srodkowy", 20, 132, 58, 34)
+# krok 3-4
+krok_maly(ax, 3, 108, 204, "Złóż moduły L i P")
+linie(ax, 116.5, 197, [
+    "Tak samo: L1 + 2 kołki → L2 + 2 kołki → L3,",
+    "potem P1 → P2 → P3.",
+])
+krok_maly(ax, 4, 108, 186, "Połącz moduły")
+linie(ax, 116.5, 179, [
+    "Po 2 kołki w boki S1 (z lewej i z prawej).",
+    "Dosuń L z lewej i P z prawej. Kolejność L · S · P.",
+])
+obraz(ax, "laczenie", 108, 132, 92, 34)
+ax.plot([12, 198], [128, 128], color="0.8", lw=0.5)
+
+# krok 5
+krok_maly(ax, 5, 12, 124, "Włóż zapalniczki")
+obraz(ax, "zapalniczka", 12, 66, 42, 46)
+linie(ax, 57, 116, [
+    "Spodem do gniazda i oprzyj",
+    "o tylną ściankę (oparcie).",
+    "Stoi pochylona o 10° do tyłu,",
+    "z przodu trzyma ją niska warga.",
+    "",
+    "Wyjmowanie: przechyl lekko",
+    "do przodu i wyjmij do góry.",
+])
+# pielęgnacja + problemy
+ax.text(108, 124, "Pielęgnacja", fontsize=10, weight="bold", va="top", color=BRAZ)
+y = linie(ax, 108, 117, [
+    "•  Stojak jest z PLA, mięknie w ok. 60 °C: nie zostawiaj",
+    "    w nagrzanym aucie ani w pełnym słońcu za szybą.",
+    "•  Czyść suchą lub lekko wilgotną ściereczką.",
+    "•  Do przeprowadzki: zdejmij płyty do góry.",
+])
+ax.text(108, y - 3, "Gdyby coś nie pasowało", fontsize=10, weight="bold", va="top", color=BRAZ)
+linie(ax, 108, y - 10, [
+    "•  Kołek za ciasny: przetrzyj drobnym papierem ściernym",
+    "    albo rozwierć otwór ręcznie wiertłem 6,5 mm.",
+    "•  Kołek luźny: kropla kleju (jeśli nie będziesz rozkładać).",
+    "•  Płyta nie wchodzi: sprawdź oznaczenie i czy nie jest",
+    "    obrócona tyłem do przodu.",
+    "•  Gniazda mają 40 × 14,4 mm: bardzo grube wzory",
+    "    lub nakładki mogą się nie zmieścić.",
+])
+obraz(ax, "gotowy", 12, 14, 186, 44)
+fig.savefig(WYJ / "instrukcja-1-strona.pdf")
+fig.savefig(WYJ / "instrukcja-1-strona.png", dpi=110)
+plt.close(fig)
+
 # podgląd stron jako PNG (do README / aukcji)
 subprocess.run(["pdftoppm", "-png", "-r", "110", str(WYJ / "instrukcja-skladania.pdf"), str(WYJ / "podglad-strona")],
                check=False, capture_output=True)
