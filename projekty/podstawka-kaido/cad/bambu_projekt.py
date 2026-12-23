@@ -139,7 +139,7 @@ def zbuduj(stl, nazwa, wyj, zmiany, filament, szew=None):
 
 if __name__ == "__main__":
     zbuduj(STL / "podstawka-v2.stl", "podstawka kaido v2.2",
-           STL / "DO-DRUKU" / "PROJEKT-BAMBU-1-podstawka-v2.2.3mf",
+           STL / "DO-DRUKU" / "PROJEKT-BAMBU-1-podstawka-v2.2-SZEW-NA-SPODZIE.3mf",
            {"seam_position": "back"}, filament=4,
            # STL ma Y od -65,4 (przód stołu) do 0 (tył stołu = spód podstawki).
            # Malujemy: spód podstawki (normalna +Y, y ~ 0) i dno komory pod pudełkiem (normalna -Y, y ~ -1,6).

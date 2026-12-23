@@ -48,7 +48,7 @@ Zmiany i dlaczego:
 | `2-tabliczka.3mf` | płasko, napis do góry | 100 × 9,3 mm, warstwa 0,12–0,16 dla ostrzejszych liter |
 
 **Najprościej: pliki projektu Bambu Studio z ustawieniami w środku** (szablon: Twój projekt v1, A1 + PLA Basic + 0,20 mm):
-- `PROJEKT-BAMBU-1-podstawka-v2.2.3mf`: **szew pomalowany na spodzie i na dnie komory** (wymuszenie jak pędzlem „Malowanie szwu”: samo „Z tyłu” nie wystarczyło, bo przy zaokrąglonych narożnikach slicer stawiał szew na krawędziach płyty pod auto), filament 4 (czarny PLA),
+- `PROJEKT-BAMBU-1-podstawka-v2.2-SZEW-NA-SPODZIE.3mf`: **szew pomalowany na spodzie i na dnie komory** (wymuszenie jak pędzlem „Malowanie szwu”: samo „Z tyłu” nie wystarczyło, bo przy zaokrąglonych narożnikach slicer stawiał szew na krawędziach płyty pod auto), filament 4 (czarny PLA),
 - `PROJEKT-BAMBU-2-tabliczka.3mf`: warstwa 0,16 mm, filament 2 (żółty PLA).
 
 Budowane przez `python3 cad/bambu_projekt.py` (po `eksport.py`).
