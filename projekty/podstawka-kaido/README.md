@@ -25,8 +25,8 @@ Założenie: **jeden wydruk = jeden kolor**, zero zmian filamentu w trakcie.
 
 | | v1 | v2 |
 |---|---|---|
-| obrys (szer. × gł. × wys.) | 116 × 60 × 74 | 114,8 × 55,5 × 70,6 |
-| komora na pudełko | 111,6 × 52,5 × 53,5 | bez zmian |
+| obrys (szer. × gł. × wys.) | 116 × 60 × 74 | 114,7 × 55,0 × 70,5 |
+| wlot na pudełko (szer. × wys.), głębokość | 111,5 × 52,5, gł. 53,0 | bez zmian (zmierzone w obu plikach) |
 | ścianki | 2,2–6,5 mm | 1,6 mm (tył 2,0) |
 | objętość | 114 cm³ | 47 cm³ (−59%) |
 | boki klina pod płytą | otwarte (trójkąty widać z boku) | zamknięte |

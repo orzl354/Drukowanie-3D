@@ -13,9 +13,9 @@
 czesc = "podstawka";   // podstawka | tabliczka | zestaw (podgląd) | przekroj
 
 // --- wnętrze: przepisane 1:1 z v1, która pasuje na pudełko ---
-wn_szer = 111.6;   // szerokość komory na pudełko
-wn_wys  = 52.5;    // wysokość komory
-wn_gl   = 53.5;    // głębokość komory (od otworu do tylnej ścianki)
+wn_szer = 111.5;   // szerokość komory na pudełko (zmierzona w v1)
+wn_wys  = 52.5;    // wysokość wlotu (zmierzona w v1)
+wn_gl   = 53.0;    // głębokość komory od wlotu do tylnej ścianki (zmierzona w v1)
 
 // --- ścianki (v1 miała 2,2–6,5 mm, praktycznie lite) ---
 sc_bok   = 1.6;    // boki: 4 obrysy przy dyszy 0.4
