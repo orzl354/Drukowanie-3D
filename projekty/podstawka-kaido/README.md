@@ -18,13 +18,51 @@ Leży na boku (wysokość 60 mm na stole).
 - ścianki 2,2–2,8 mm, czyli praktycznie lite przy 2 perymetrach,
 - objętość 114 cm³, w PLA do ~140 g na litym materiale (realnie ok. 120–130 g, trzeba sprawdzić w slicerze).
 
+## Wersja 2 (`cad/podstawka.scad`)
+![v2](zdjecia/v2-render.png)
+
+Założenie: **jeden wydruk = jeden kolor**, zero zmian filamentu w trakcie.
+
+| | v1 | v2 |
+|---|---|---|
+| obrys (szer. × gł. × wys.) | 116 × 60 × 74 | 114,8 × 55,5 × 70,6 |
+| komora na pudełko | 111,6 × 52,5 × 53,5 | bez zmian |
+| ścianki | 2,2–6,5 mm | 1,6 mm (tył 2,0) |
+| objętość | 114 cm³ | 47 cm³ (−59%) |
+| boki klina pod płytą | otwarte (trójkąty widać z boku) | zamknięte |
+
+Zmiany i dlaczego:
+- **Cieńsze ścianki**: pudełko nic nie nosi, a 1,6 mm to 4 obrysy przy dyszy 0,4. Tył 2,0 mm, bo leży na stole i ma otwór.
+- **Bez wewnętrznego sufitu nad pudełkiem**: pochylona płyta sama zamyka komorę. Z przodu otwór ma dalej 52,5 mm, a pudełko i tak leży na dnie.
+- **Zamknięte boki klina** i zaokrąglone krawędzie R2: z boku pełna bryła zamiast trójkątnej dziury.
+- **Listwa z przodu płyty**: ogranicznik, żeby auto nie zjechało (tył listwy pod 45°, więc drukuje się bez podpór), ze szczeliną 2,2 mm na tabliczkę.
+- **Tabliczka z nazwą jako osobna część**: drukujesz ją jako osobny wydruk w innym kolorze, więc dwa kolory bez żadnej zmiany filamentu w trakcie. Napis wypukły 0,6 mm, czyli widać go też w tym samym kolorze co tabliczka (przez cień).
+- **Faza 0,8 mm na wlocie**: pudełko łatwiej wchodzi.
+- Asercja w kodzie pilnuje, żeby szczelina nie przebiła płyty na wylot (kontrola: na starych wartościach asercja wywala błąd).
+
+### Pliki do druku (`stl/DO-DRUKU/`)
+| plik | orientacja | uwagi |
+|---|---|---|
+| `1-podstawka-v2.3mf` | tyłem na stole (otwór na dole), wys. 55,5 mm | bez podpór |
+| `2-tabliczka.3mf` | płasko, napis do góry | 100 × 9,3 mm, warstwa 0,12–0,16 dla ostrzejszych liter |
+
+Tabliczka z innym napisem: `python3 cad/eksport.py "SILVIA S15"` → `stl/DO-DRUKU/2-tabliczka-silvia-s15.3mf`.
+
+Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obrysów, więc wypełnienie nie ma znaczenia.
+
+**Do sprawdzenia na pierwszym wydruku:**
+- czy pudełko dalej pasuje (komora skopiowana 1:1 z v1, ale ścianki są cieńsze, więc mogą się minimalnie wyginać),
+- pasowanie tabliczki w szczelinie (2,2 mm na 2,0 mm; za luźno → `szczel_gr = 2.1`),
+- przednia ścianka listwy nad szczeliną w druku wisi ok. 2,8 mm w poziomie. Powinna wyjść, ale sprawdź, czy nie opadła i nie zwęziła szczeliny,
+- masę i czas druku podane przez slicer (szacunek: ok. 50–60 g zamiast ok. 125 g).
+
 ## Status
 - v1: sprzedana na Vinted za 20 zł (wystawiona ok. października 2026: 648 wyświetleń, 23 polubienia).
-- Następny krok: v2 pod sprzedaż (do decyzji).
+- v2: zaprojektowana, czeka na wydruk próbny.
 
 ## Wnioski
 - Produkt się sprzedaje (ok. 3,5% polubień na wyświetlenie to dobry wynik), ale marża jest słaba:
   przy ok. 125 g filamentu za ok. 10 zł z 20 zł idzie na sam materiał.
-- Ścianki 2,2–2,8 mm to za dużo jak na pudełko, które nic nie nosi. Do v2: 1,2–1,6 mm.
+- Ścianki 2,2–6,5 mm (tył i sufit były najgrubsze) to za dużo jak na pudełko, które nic nie nosi. W v2: 1,6 mm.
 - Pole „Marka: Kaido House” na Vinted może wyglądać jak podróbka. Lepiej „inna marka”,
   a w tytule „do Kaido House / Mini GT”.
