@@ -62,15 +62,33 @@ def miniatury(stl):
             "Metadata/pick_1.png": obrazy["gora"]}
 
 
-def zbuduj(stl, nazwa, wyj, zmiany, filament):
+def szew_na_scianach(wierz, troj, warunek):
+    """Zwraca zbiór trójkątów, na których „malujemy” szew (wymuszenie, jak pędzlem w Bambu)."""
+    wynik = set()
+    for i, (a, b, c) in enumerate(troj):
+        A, B, C = wierz[a], wierz[b], wierz[c]
+        u = [B[k] - A[k] for k in range(3)]
+        v = [C[k] - A[k] for k in range(3)]
+        n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+        dl = sum(x * x for x in n) ** 0.5 or 1
+        srodek = [(A[k] + B[k] + C[k]) / 3 for k in range(3)]
+        if warunek([x / dl for x in n], srodek):
+            wynik.add(i)
+    return wynik
+
+
+def zbuduj(stl, nazwa, wyj, zmiany, filament, szew=None):
     wierz, troj = wczytaj_stl(stl)
+    malowane = szew_na_scianach(wierz, troj, szew) if szew else set()
     mn = [min(v[i] for v in wierz) for i in range(3)]
     mx = [max(v[i] for v in wierz) for i in range(3)]
     sr = [(mn[i] + mx[i]) / 2 for i in range(3)]
     wym = [mx[i] - mn[i] for i in range(3)]
     # Bambu trzyma siatkę wyśrodkowaną w (0,0,0), a położenie na stole w transformacji
     vx = "\n".join(f'     <vertex x="{x - sr[0]:.5f}" y="{y - sr[1]:.5f}" z="{z - sr[2]:.5f}"/>' for x, y, z in wierz)
-    tx = "\n".join(f'     <triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in troj)
+    # paint_seam="4" = cały trójkąt z wymuszonym szwem (to samo zapisuje pędzel „Malowanie szwu”)
+    tx = "\n".join(f'     <triangle v1="{a}" v2="{b}" v3="{c}"' + (' paint_seam="4"' if i in malowane else '') + '/>'
+                    for i, (a, b, c) in enumerate(troj))
     dzis = datetime.date.today().isoformat()
 
     zin = zipfile.ZipFile(SZABLON)
@@ -116,13 +134,16 @@ def zbuduj(stl, nazwa, wyj, zmiany, filament):
         for n, d in pliki.items():
             z.writestr(n, d)
     print(f"Zapisano: {wyj.relative_to(CAD.parent)}  ({wym[0]:.1f} x {wym[1]:.1f} x {wym[2]:.1f} mm, "
-          f"filament {filament}, zmiany: {zmiany})")
+          f"filament {filament}, zmiany: {zmiany}, trójkąty z szwem: {len(malowane)})")
 
 
 if __name__ == "__main__":
     zbuduj(STL / "podstawka-v2.stl", "podstawka kaido v2.2",
            STL / "DO-DRUKU" / "PROJEKT-BAMBU-1-podstawka-v2.2.3mf",
-           {"seam_position": "back"}, filament=4)
+           {"seam_position": "back"}, filament=4,
+           # STL ma Y od -65,4 (przód stołu) do 0 (tył stołu = spód podstawki).
+           # Malujemy: spód podstawki (normalna +Y, y ~ 0) i dno komory pod pudełkiem (normalna -Y, y ~ -1,6).
+           szew=lambda n, c: (n[1] > 0.99 and c[1] > -1.0) or (n[1] < -0.99 and c[1] > -3.0))
     zbuduj(STL / "tabliczka-v2.stl", "tabliczka",
            STL / "DO-DRUKU" / "PROJEKT-BAMBU-2-tabliczka.3mf",
            {"seam_position": "back", "layer_height": "0.16"}, filament=2)
