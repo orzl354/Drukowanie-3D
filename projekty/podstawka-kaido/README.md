@@ -47,6 +47,12 @@ Zmiany i dlaczego:
 | `1-podstawka-v2.3mf` | tyłem na stole (otwór na dole), **spód podstawki od tyłu stołu** | bez podpór; w Bambu Studio **Szew → Z tyłu (Back)**, wtedy szew ląduje na spodzie |
 | `2-tabliczka.3mf` | płasko, napis do góry | 100 × 9,3 mm, warstwa 0,12–0,16 dla ostrzejszych liter |
 
+**Najprościej: pliki projektu Bambu Studio z ustawieniami w środku** (szablon: Twój projekt v1, A1 + PLA Basic + 0,20 mm):
+- `PROJEKT-BAMBU-1-podstawka-v2.2.3mf`: szew „Z tyłu”, filament 4 (czarny PLA),
+- `PROJEKT-BAMBU-2-tabliczka.3mf`: warstwa 0,16 mm, filament 2 (żółty PLA).
+
+Budowane przez `python3 cad/bambu_projekt.py` (po `eksport.py`).
+
 Tabliczka z innym napisem: `python3 cad/eksport.py "SILVIA S15"` → `stl/DO-DRUKU/2-tabliczka-silvia-s15.3mf`.
 
 Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obrysów, więc wypełnienie nie ma znaczenia.
