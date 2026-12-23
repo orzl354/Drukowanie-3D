@@ -23,7 +23,7 @@ sc_dno   = 1.6;
 sc_tyl   = 2.0;    // tył leży na stole, 10 warstw
 sc_plyta = 1.6;    // pochylona płyta pod auto (grubość prostopadła)
 
-kat     = 15;      // pochylenie płyty pod auto (jak w v1: 16 mm na 60 mm)
+kat     = 10;      // pochylenie płyty pod auto (v1 i v2.1 miały 15°, za stromo)
 r_kraw  = 2.0;     // zaokrąglenie krawędzi zewnętrznych
 faza_wl = 0.8;     // faza wlotu na pudełko
 faza_stol = 0.5;   // faza krawędzi przy stole (chowa „stopę słonia” z pierwszych warstw)

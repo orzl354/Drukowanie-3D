@@ -25,10 +25,11 @@ Założenie: **jeden wydruk = jeden kolor**, zero zmian filamentu w trakcie.
 
 | | v1 | v2 |
 |---|---|---|
-| obrys (szer. × gł. × wys.) | 116 × 60 × 74 | 114,7 × 55,0 × 70,5 |
+| obrys (szer. × gł. × wys.) | 116 × 60 × 74 | 114,7 × 55,0 × 65,4 |
 | wlot na pudełko (szer. × wys.), głębokość | 111,5 × 52,5, gł. 53,0 | bez zmian (zmierzone w obu plikach) |
 | ścianki | 2,2–6,5 mm | 1,6 mm (tył 2,0) |
-| objętość | 114 cm³ | 47 cm³ (−59%) |
+| pochylenie płyty pod auto | 15° | 10° (od v2.2) |
+| objętość | 114 cm³ | 45 cm³ (−60%) |
 | boki klina pod płytą | otwarte (trójkąty widać z boku) | zamknięte |
 
 Zmiany i dlaczego:
@@ -62,6 +63,7 @@ Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obry
   - szorstkie placki na bocznej ściance: szew na płaskiej ściance (zaokrąglone narożniki nie mają ostrego rogu, w którym slicer by go schował),
   - odstający rant przy krawędzi na stole: „stopa słonia”.
 - v2.1: faza 0,5 mm na krawędziach przy stole + model obrócony tak, żeby z szwem „Z tyłu” szew trafiał na spód. Do sprawdzenia na kolejnym wydruku.
+- v2.2: pochylenie płyty pod auto zmniejszone z 15° do 10° (prośba po obejrzeniu próbki), tył niższy o 5 mm. Porównanie: `zdjecia/porownanie-kat-15-10.png`.
 
 ## Wnioski
 - Produkt się sprzedaje (ok. 3,5% polubień na wyświetlenie to dobry wynik), ale marża jest słaba:
