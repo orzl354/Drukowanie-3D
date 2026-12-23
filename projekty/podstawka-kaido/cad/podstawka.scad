@@ -26,6 +26,7 @@ sc_plyta = 1.6;    // pochylona płyta pod auto (grubość prostopadła)
 kat     = 15;      // pochylenie płyty pod auto (jak w v1: 16 mm na 60 mm)
 r_kraw  = 2.0;     // zaokrąglenie krawędzi zewnętrznych
 faza_wl = 0.8;     // faza wlotu na pudełko
+faza_stol = 0.5;   // faza krawędzi przy stole (chowa „stopę słonia” z pierwszych warstw)
 
 otwor_d = 20;      // otwór z tyłu do wypychania pudełka (jak w v1)
 
@@ -71,8 +72,10 @@ module bryla() {
             x = sx*(SZ/2 - r);
             translate([x, r, r])           sphere(r);
             translate([x, r, HP - r])      sphere(r);
-            translate([x, GL - r, r])      rotate([-90,0,0]) cylinder(r=r, h=r);
-            translate([x, GL - r, HT - r]) rotate([-90,0,0]) cylinder(r=r, h=r);
+            for (z = [r, HT - r]) translate([x, GL - r, z]) rotate([-90,0,0]) {
+                cylinder(r=r, h=r - faza_stol);
+                translate([0, 0, r - faza_stol - 0.001]) cylinder(r1=r, r2=r - faza_stol, h=faza_stol + 0.001);
+            }
         }
     }
 }
@@ -147,7 +150,8 @@ module tabliczka_w_miejscu() {
         rotate([90,0,0]) tabliczka();
 }
 
-if (czesc == "podstawka") rotate([-90,0,0]) translate([0, -GL, 0]) podstawka();  // tył na stole
+// tył na stole, spód podstawki skierowany do TYŁU stołu: w slicerze szew „Z tyłu” ląduje wtedy na spodzie
+if (czesc == "podstawka") rotate([0,0,180]) rotate([-90,0,0]) translate([0, -GL, 0]) podstawka();
 else if (czesc == "podstawka_uzycie") podstawka();
 else if (czesc == "tabliczka") tabliczka();
 else if (czesc == "zestaw") { color("#2b2b2b") podstawka(); color("#d9a400") tabliczka_w_miejscu(); }

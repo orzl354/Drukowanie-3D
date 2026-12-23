@@ -43,7 +43,7 @@ Zmiany i dlaczego:
 ### Pliki do druku (`stl/DO-DRUKU/`)
 | plik | orientacja | uwagi |
 |---|---|---|
-| `1-podstawka-v2.3mf` | tyłem na stole (otwór na dole), wys. 55,5 mm | bez podpór |
+| `1-podstawka-v2.3mf` | tyłem na stole (otwór na dole), **spód podstawki od tyłu stołu** | bez podpór; w Bambu Studio **Szew → Z tyłu (Back)**, wtedy szew ląduje na spodzie |
 | `2-tabliczka.3mf` | płasko, napis do góry | 100 × 9,3 mm, warstwa 0,12–0,16 dla ostrzejszych liter |
 
 Tabliczka z innym napisem: `python3 cad/eksport.py "SILVIA S15"` → `stl/DO-DRUKU/2-tabliczka-silvia-s15.3mf`.
@@ -58,7 +58,10 @@ Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obry
 
 ## Status
 - v1: sprzedana na Vinted za 20 zł (wystawiona ok. października 2026: 648 wyświetleń, 23 polubienia).
-- v2: zaprojektowana, czeka na wydruk próbny.
+- v2 próbka (wydruk 23.12.2026): **pudełko Kaido House pasuje**. Wady:
+  - szorstkie placki na bocznej ściance: szew na płaskiej ściance (zaokrąglone narożniki nie mają ostrego rogu, w którym slicer by go schował),
+  - odstający rant przy krawędzi na stole: „stopa słonia”.
+- v2.1: faza 0,5 mm na krawędziach przy stole + model obrócony tak, żeby z szwem „Z tyłu” szew trafiał na spód. Do sprawdzenia na kolejnym wydruku.
 
 ## Wnioski
 - Produkt się sprzedaje (ok. 3,5% polubień na wyświetlenie to dobry wynik), ale marża jest słaba:
