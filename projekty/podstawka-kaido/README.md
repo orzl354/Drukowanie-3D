@@ -44,7 +44,7 @@ Zmiany i dlaczego:
 ### Pliki do druku (`stl/DO-DRUKU/`)
 | plik | orientacja | uwagi |
 |---|---|---|
-| `1-podstawka-v2.3mf` | tyłem na stole (otwór na dole), **spód podstawki od tyłu stołu** | bez podpór; w Bambu Studio **Szew → Z tyłu (Back)**, wtedy szew ląduje na spodzie |
+| `1-podstawka-v2.3mf` | tyłem na stole (otwór na dole); w Bambu spód podstawki wypada **od przodu stołu** (od strony uchwytu płyty) | bez podpór; najlepiej użyć pliku PROJEKT-BAMBU (szew wymuszony w rowku) |
 | `2-tabliczka.3mf` | płasko, napis do góry | 100 × 9,3 mm, warstwa 0,12–0,16 dla ostrzejszych liter |
 
 **Najprościej: pliki projektu Bambu Studio z ustawieniami w środku** (szablon: Twój projekt v1, A1 + PLA Basic + 0,20 mm):
@@ -68,7 +68,7 @@ Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obry
 - v2 próbka (wydruk 23.12.2026): **pudełko Kaido House pasuje**. Wady:
   - szorstkie placki na bocznej ściance: szew na płaskiej ściance (zaokrąglone narożniki nie mają ostrego rogu, w którym slicer by go schował),
   - odstający rant przy krawędzi na stole: „stopa słonia”.
-- v2.1: faza 0,5 mm na krawędziach przy stole + model obrócony tak, żeby z szwem „Z tyłu” szew trafiał na spód. Do sprawdzenia na kolejnym wydruku.
+- v2.1: faza 0,5 mm na krawędziach przy stole + model obrócony, żeby z szwem „Z tyłu” szew trafiał na spód. **Nie zadziałało**: w Bambu spód wypadł od przodu stołu, więc „Z tyłu” dało szew na krawędziach płyty pod auto. Wniosek: nie polegać na stronie stołu, tylko wymuszać szew malowaniem.
 - v2.2: pochylenie płyty pod auto zmniejszone z 15° do 10° (prośba po obejrzeniu próbki), tył niższy o 5 mm. Porównanie: `zdjecia/porownanie-kat-15-10.png`.
 - v2.2 wydruk (24.12.2026): szew pomalowany na całym spodzie dał wyraźną kreskę przez środek spodu (slicer miał dowolność na płaskiej ścianie), a przy końcu listwy dalej był guz.
 - v2.3: **listwa na całą szerokość, równo z bokami** (koniec listwy robił wklęsły narożnik, w którym „Wyrównany” lubi stawiać szew), **rowki V 1,2 × 0,6 mm** na spodzie i w dnie komory, malowanie szwu tylko w rowkach, ściana zewnętrzna 100 mm/s. Losowego szwu nie dajemy: zamiast jednej linii robi pryszcze po całej ściance.
