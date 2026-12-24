@@ -82,9 +82,8 @@ def nazwa_pliku(tekst):
 if __name__ == "__main__":
     STL.mkdir(exist_ok=True)
     openscad("podstawka", STL / "podstawka-v2.stl")
-    openscad("tabliczka", STL / "tabliczka-v2.stl")
-    zapisz_3mf(STL / "podstawka-v2.stl", "podstawka v2", STL / "DO-DRUKU" / "1-podstawka-v2.3mf")
-    zapisz_3mf(STL / "tabliczka-v2.stl", "tabliczka", STL / "DO-DRUKU" / "2-tabliczka.3mf")
+    zapisz_3mf(STL / "podstawka-v2.stl", "podstawka v2", STL / "DO-DRUKU" / "podstawka-v2.5-sama-geometria.3mf")
+    # tabliczka tylko na życzenie (v2.5 jest bez listwy): python3 eksport.py "NAPIS" i z_listwa = true w podstawka.scad
     for tekst in sys.argv[1:]:
         tmp = STL / f"tabliczka-{nazwa_pliku(tekst)}.stl"
         openscad("tabliczka", tmp, ["-D", f'tab_tekst="{tekst}"'])

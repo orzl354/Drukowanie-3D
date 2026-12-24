@@ -35,9 +35,11 @@ otwor_d = 20;      // otwór z tyłu do wypychania pudełka (jak w v1)
 rowek_g      = 0.6;   // głębokość rowka V (szerokość = 2x głębokość, kąt 90°)
 rowek_spod   = false; // rowek na spodzie (v2.3); od v2.4 szew siedzi w ostrej dolnej krawędzi
 rowek_x_spod = 25;    // pozycja rowka na spodzie, gdy rowek_spod = true
+rowek_dno    = false; // v2.5: bez rowka, szew ścianek komory chowa się w ostrym wewnętrznym narożniku
 rowek_x_dno  = -25;   // rowek w dnie komory (szew ścian komory), przesunięty, żeby dno nie zrobiło się cienkie
 
 // --- listwa z przodu płyty: ogranicznik auta + szczelina na tabliczkę ---
+z_listwa    = false; // v2.5: bez listwy i tabliczki (gładka płyta jak w v1)
 listwa_y0   = 0.5;   // początek listwy od przedniej krawędzi
 listwa_gora = 5.5;   // głębokość płaskiego wierzchu listwy
 listwa_h    = 4.0;   // wysokość wierzchu listwy nad przednią krawędzią płyty
@@ -144,7 +146,7 @@ module rowki() {
     g = rowek_g;
     if (rowek_spod) translate([rowek_x_spod, GL + 1, 0]) rotate([90, 0, 0]) linear_extrude(GL + 2)
         polygon([[-g - 1, -1], [g + 1, -1], [g, 0], [0, g], [-g, 0]]);
-    translate([rowek_x_dno, wn_gl, 0]) rotate([90, 0, 0]) linear_extrude(wn_gl + 1)
+    if (rowek_dno) translate([rowek_x_dno, wn_gl, 0]) rotate([90, 0, 0]) linear_extrude(wn_gl + 1)
         polygon([[-g, sc_dno + 1], [-g, sc_dno], [0, sc_dno - g], [g, sc_dno], [g, sc_dno + 1]]);
 }
 
@@ -156,9 +158,9 @@ module podstawka() {
     difference() {
         union() {
             difference() { bryla(); wnetrze(); }
-            if (listwa_pelna) listwa_pelna(); else listwa();
+            if (z_listwa) { if (listwa_pelna) listwa_pelna(); else listwa(); }
         }
-        szczelina();
+        if (z_listwa) szczelina();
         otwor_tyl();
         rowki();
     }
@@ -199,9 +201,9 @@ echo(str("WYMIARY: ", SZ, " x ", GL, " x ", HT, " (przód ", HP, ")"));
 // kontrola: pod szczeliną musi zostać min. 1 mm płyty (inaczej szczelina przebija płytę na wylot)
 pod_szczel = (HP + listwa_h - szczel_gl) - (gora_z(szczel_y + szczel_gr) - t_v);
 echo(str("POD SZCZELINA: ", pod_szczel, " mm"));
-assert(pod_szczel >= 1.0, "szczelina przebija pochyloną płytę - zmniejsz szczel_gl albo podnieś listwę");
+assert(!z_listwa || pod_szczel >= 1.0, "szczelina przebija pochyloną płytę - zmniejsz szczel_gl albo podnieś listwę");
 // kontrola: rowki nie mogą za bardzo osłabić dna ani na siebie trafić
 assert(sc_dno - rowek_g >= 0.8, "rowek na szew za głęboki - dno zostaje cieńsze niż 0,8 mm");
-assert(!rowek_spod || abs(rowek_x_spod - rowek_x_dno) >= 4*rowek_g + 2, "rowki na spodzie i w dnie są nad sobą - rozsuń je");
+assert(!rowek_spod || !rowek_dno || abs(rowek_x_spod - rowek_x_dno) >= 4*rowek_g + 2, "rowki na spodzie i w dnie są nad sobą - rozsuń je");
 assert(faza_dol < sc_dno && faza_dol < sc_bok, "mikrofaza dolnych krawędzi większa niż ścianka");
 assert(abs(rowek_x_spod) < wn_szer/2 - 3 && abs(rowek_x_dno) < wn_szer/2 - 3, "rowek za blisko boku");

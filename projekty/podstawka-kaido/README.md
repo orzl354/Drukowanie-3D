@@ -18,50 +18,36 @@ Leży na boku (wysokość 60 mm na stole).
 - ścianki 2,2–2,8 mm, czyli praktycznie lite przy 2 perymetrach,
 - objętość 114 cm³, w PLA do ~140 g na litym materiale (realnie ok. 120–130 g, trzeba sprawdzić w slicerze).
 
-## Wersja 2 (`cad/podstawka.scad`)
-![v2](zdjecia/v2-render.png)
+## Wersja 2 (`cad/podstawka.scad`), aktualnie v2.5
+![v2.5](zdjecia/v2.5-render.png)
 
 Założenie: **jeden wydruk = jeden kolor**, zero zmian filamentu w trakcie.
 
-| | v1 | v2 |
+| | v1 | v2.5 |
 |---|---|---|
 | obrys (szer. × gł. × wys.) | 116 × 60 × 74 | 114,7 × 55,0 × 65,4 |
 | wlot na pudełko (szer. × wys.), głębokość | 111,5 × 52,5, gł. 53,0 | bez zmian (zmierzone w obu plikach) |
 | ścianki | 2,2–6,5 mm | 1,6 mm (tył 2,0) |
-| pochylenie płyty pod auto | 15° | 10° (od v2.2) |
-| objętość | 114 cm³ | 45 cm³ (−60%) |
+| pochylenie płyty pod auto | 15° | 10° |
+| objętość (slicer) | ~125 g | 43 cm³, ~53 g wg slicera dla v2.3 |
 | boki klina pod płytą | otwarte (trójkąty widać z boku) | zamknięte |
+| dolne krawędzie | ostre | ostre z mikrofazą 0,4 mm (w lewej siedzi szew) |
+| pozostałe krawędzie | ostre | zaokrąglone R2 |
 
 Zmiany i dlaczego:
 - **Cieńsze ścianki**: pudełko nic nie nosi, a 1,6 mm to 4 obrysy przy dyszy 0,4. Tył 2,0 mm, bo leży na stole i ma otwór.
 - **Bez wewnętrznego sufitu nad pudełkiem**: pochylona płyta sama zamyka komorę. Z przodu otwór ma dalej 52,5 mm, a pudełko i tak leży na dnie.
 - **Zamknięte boki klina** i zaokrąglone krawędzie R2: z boku pełna bryła zamiast trójkątnej dziury.
-- **Listwa z przodu płyty**: ogranicznik, żeby auto nie zjechało (tył listwy pod 45°, więc drukuje się bez podpór), ze szczeliną 2,2 mm na tabliczkę.
-- **Tabliczka z nazwą jako osobna część**: drukujesz ją jako osobny wydruk w innym kolorze, więc dwa kolory bez żadnej zmiany filamentu w trakcie. Napis wypukły 0,6 mm, czyli widać go też w tym samym kolorze co tabliczka (przez cień).
-- **Faza 0,8 mm na wlocie**: pudełko łatwiej wchodzi.
-- Asercja w kodzie pilnuje, żeby szczelina nie przebiła płyty na wylot (kontrola: na starych wartościach asercja wywala błąd).
+- **Faza 0,8 mm na wlocie** (pudełko łatwiej wchodzi) i **0,5 mm przy stole** (chowa „stopę słonia”).
+- **Szew**: wymuszony malowaniem w lewej ostrej dolnej krawędzi (tam, gdzie podstawka stoi na półce). Ścianki komory: „Wyrównany” chowa szew w ostrym wewnętrznym narożniku pod pudełkiem.
+- **Bez listwy i tabliczki** (od v2.5): gładka płyta jak w v1. Listwa i tabliczka zostały w kodzie (`z_listwa = true`), gdyby kiedyś wróciły.
 
 ### Pliki do druku (`stl/DO-DRUKU/`)
-| plik | orientacja | uwagi |
-|---|---|---|
-| `1-podstawka-v2.3mf` | tyłem na stole (otwór na dole); w Bambu spód podstawki wypada **od przodu stołu** (od strony uchwytu płyty) | bez podpór; najlepiej użyć pliku PROJEKT-BAMBU (szew wymuszony w rowku) |
-| `2-tabliczka.3mf` | płasko, napis do góry | 100 × 9,3 mm, warstwa 0,12–0,16 dla ostrzejszych liter |
+- **`PROJEKT-BAMBU-podstawka-v2.5-SZEW-W-DOLNEJ-KRAWEDZI.3mf`: ten otwierasz** (Plik → Otwórz projekt). Szablon: Twój projekt v1 (A1, PLA Basic, 0,20 mm), szew „Wyrównany” + wymuszony w lewej dolnej krawędzi, ściana zewnętrzna 100 mm/s, filament 4 (czarny PLA).
+- `podstawka-v2.5-sama-geometria.3mf`: zapas, sama geometria bez ustawień.
 
-**Najprościej: pliki projektu Bambu Studio z ustawieniami w środku** (szablon: Twój projekt v1, A1 + PLA Basic + 0,20 mm):
-- `PROJEKT-BAMBU-1-podstawka-v2.4-SZEW-W-DOLNEJ-KRAWEDZI.3mf`: szew „Wyrównany” + **wymuszony w lewej dolnej krawędzi** (ostra, z mikrofazą 0,4 mm) i w rowku w dnie komory, ściana zewnętrzna 100 mm/s, filament 4 (czarny PLA),
-- `PROJEKT-BAMBU-2-tabliczka.3mf`: warstwa 0,16 mm, filament 2 (żółty PLA).
-
-Budowane przez `python3 cad/bambu_projekt.py` (po `eksport.py`).
-
-Tabliczka z innym napisem: `python3 cad/eksport.py "SILVIA S15"` → `stl/DO-DRUKU/2-tabliczka-silvia-s15.3mf`.
-
-Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obrysów, więc wypełnienie nie ma znaczenia.
-
-**Do sprawdzenia na pierwszym wydruku:**
-- czy pudełko dalej pasuje (komora skopiowana 1:1 z v1, ale ścianki są cieńsze, więc mogą się minimalnie wyginać),
-- pasowanie tabliczki w szczelinie (2,2 mm na 2,0 mm; za luźno → `szczel_gr = 2.1`),
-- przednia ścianka listwy nad szczeliną w druku wisi ok. 2,8 mm w poziomie. Powinna wyjść, ale sprawdź, czy nie opadła i nie zwęziła szczeliny,
-- masę i czas druku podane przez slicer (szacunek: ok. 50–60 g zamiast ok. 125 g).
+Budowane przez `python3 cad/eksport.py`, potem `python3 cad/bambu_projekt.py`.
+Leży tyłem na stole (otwór do wypychania na dole), bez podpór. W Bambu spód podstawki wypada od przodu stołu (od strony uchwytu płyty).
 
 ## Status
 - v1: sprzedana na Vinted za 20 zł (wystawiona ok. października 2026: 648 wyświetleń, 23 polubienia).
@@ -73,6 +59,8 @@ Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obry
 - v2.2 wydruk (24.12.2026): szew pomalowany na całym spodzie dał wyraźną kreskę przez środek spodu (slicer miał dowolność na płaskiej ścianie), a przy końcu listwy dalej był guz.
 - v2.3: **listwa na całą szerokość, równo z bokami** (koniec listwy robił wklęsły narożnik, w którym „Wyrównany” lubi stawiać szew), **rowki V 1,2 × 0,6 mm** na spodzie i w dnie komory, malowanie szwu tylko w rowkach, ściana zewnętrzna 100 mm/s. Losowego szwu nie dajemy: zamiast jednej linii robi pryszcze po całej ściance.
 - v2.4: **ostre dolne krawędzie** (mikrofaza 0,4 mm) zamiast zaokrąglonych, szew wymuszony w lewej dolnej krawędzi zamiast w rowku na środku spodu. Narożnik to miejsce, gdzie szew widać najmniej. Góra, przód i boki dalej zaokrąglone R2.
+- v2.4 podgląd: szew w narożniku, tak jak chciał Tomek. Rowek w dnie komory i końce listwy okazały się niepotrzebne.
+- v2.5: **bez listwy i tabliczki**, bez rowka w dnie komory. Szew dalej w lewej dolnej krawędzi.
 
 ## Wnioski
 - Produkt się sprzedaje (ok. 3,5% polubień na wyświetlenie to dobry wynik), ale marża jest słaba:

@@ -138,15 +138,11 @@ def zbuduj(stl, nazwa, wyj, zmiany, filament, szew=None):
 
 
 if __name__ == "__main__":
-    zbuduj(STL / "podstawka-v2.stl", "podstawka kaido v2.4",
-           STL / "DO-DRUKU" / "PROJEKT-BAMBU-1-podstawka-v2.4-SZEW-W-DOLNEJ-KRAWEDZI.3mf",
-           # szew „Wyrównany” + wymuszony w ostrej dolnej krawędzi; ściana zewnętrzna wolniej
+    zbuduj(STL / "podstawka-v2.stl", "podstawka kaido v2.5",
+           STL / "DO-DRUKU" / "PROJEKT-BAMBU-podstawka-v2.5-SZEW-W-DOLNEJ-KRAWEDZI.3mf",
+           # szew „Wyrównany” + wymuszony w lewej ostrej dolnej krawędzi; ściana zewnętrzna wolniej.
+           # Ścianki komory: bez malowania, „Wyrównany” chowa szew w ostrym wewnętrznym narożniku.
            {"seam_position": "aligned", "outer_wall_speed": ["100"]}, filament=4,
            # STL: Y od -65,4 do 0 (0 = spód podstawki), X odwrócony względem podstawki (obrót o 180°).
-           # 1) mikrofaza lewej dolnej krawędzi (w pliku po stronie +X): normalna ~(+0,71, +0,71), x > 50
-           # 2) rowek w dnie komory: skośne ścianki z normalną w stronę -Y, przy y ~ -1,6, |x| < 50
-           szew=lambda n, c: (n[0] > 0.6 and n[1] > 0.6 and c[0] > 50)
-                             or (abs(n[0]) > 0.6 and n[1] < -0.6 and -3.0 < c[1] < -0.5 and abs(c[0]) < 50))
-    zbuduj(STL / "tabliczka-v2.stl", "tabliczka",
-           STL / "DO-DRUKU" / "PROJEKT-BAMBU-2-tabliczka.3mf",
-           {"seam_position": "back", "layer_height": "0.16"}, filament=2)
+           # mikrofaza lewej dolnej krawędzi (w pliku po stronie +X): normalna ~(+0,71, +0,71), x > 50
+           szew=lambda n, c: n[0] > 0.6 and n[1] > 0.6 and c[0] > 50)
