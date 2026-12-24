@@ -48,7 +48,7 @@ Zmiany i dlaczego:
 | `2-tabliczka.3mf` | płasko, napis do góry | 100 × 9,3 mm, warstwa 0,12–0,16 dla ostrzejszych liter |
 
 **Najprościej: pliki projektu Bambu Studio z ustawieniami w środku** (szablon: Twój projekt v1, A1 + PLA Basic + 0,20 mm):
-- `PROJEKT-BAMBU-1-podstawka-v2.3-SZEW-W-ROWKU.3mf`: szew „Wyrównany” + **wymuszony tylko w rowkach V** (spód i dno komory), ściana zewnętrzna 100 mm/s zamiast 200, filament 4 (czarny PLA),
+- `PROJEKT-BAMBU-1-podstawka-v2.4-SZEW-W-DOLNEJ-KRAWEDZI.3mf`: szew „Wyrównany” + **wymuszony w lewej dolnej krawędzi** (ostra, z mikrofazą 0,4 mm) i w rowku w dnie komory, ściana zewnętrzna 100 mm/s, filament 4 (czarny PLA),
 - `PROJEKT-BAMBU-2-tabliczka.3mf`: warstwa 0,16 mm, filament 2 (żółty PLA).
 
 Budowane przez `python3 cad/bambu_projekt.py` (po `eksport.py`).
@@ -72,6 +72,7 @@ Ustawienia jak w v1 (0,20 mm, PLA). Przy 1,6 mm ścianki wychodzą z samych obry
 - v2.2: pochylenie płyty pod auto zmniejszone z 15° do 10° (prośba po obejrzeniu próbki), tył niższy o 5 mm. Porównanie: `zdjecia/porownanie-kat-15-10.png`.
 - v2.2 wydruk (24.12.2026): szew pomalowany na całym spodzie dał wyraźną kreskę przez środek spodu (slicer miał dowolność na płaskiej ścianie), a przy końcu listwy dalej był guz.
 - v2.3: **listwa na całą szerokość, równo z bokami** (koniec listwy robił wklęsły narożnik, w którym „Wyrównany” lubi stawiać szew), **rowki V 1,2 × 0,6 mm** na spodzie i w dnie komory, malowanie szwu tylko w rowkach, ściana zewnętrzna 100 mm/s. Losowego szwu nie dajemy: zamiast jednej linii robi pryszcze po całej ściance.
+- v2.4: **ostre dolne krawędzie** (mikrofaza 0,4 mm) zamiast zaokrąglonych, szew wymuszony w lewej dolnej krawędzi zamiast w rowku na środku spodu. Narożnik to miejsce, gdzie szew widać najmniej. Góra, przód i boki dalej zaokrąglone R2.
 
 ## Wnioski
 - Produkt się sprzedaje (ok. 3,5% polubień na wyświetlenie to dobry wynik), ale marża jest słaba:

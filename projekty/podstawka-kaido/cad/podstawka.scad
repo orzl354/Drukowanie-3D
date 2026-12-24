@@ -27,12 +27,14 @@ kat     = 10;      // pochylenie płyty pod auto (v1 i v2.1 miały 15°, za stro
 r_kraw  = 2.0;     // zaokrąglenie krawędzi zewnętrznych
 faza_wl = 0.8;     // faza wlotu na pudełko
 faza_stol = 0.5;   // faza krawędzi przy stole (chowa „stopę słonia” z pierwszych warstw)
+faza_dol  = 0.4;   // mikrofaza dolnych krawędzi (ostre w wyglądzie; na lewej bocznej chowamy szew)
 
 otwor_d = 20;      // otwór z tyłu do wypychania pudełka (jak w v1)
 
 // --- rowki na szew: w pliku projektu Bambu malujemy szew TYLKO w nich, więc chowa się w rowku ---
 rowek_g      = 0.6;   // głębokość rowka V (szerokość = 2x głębokość, kąt 90°)
-rowek_x_spod = 25;    // rowek na spodzie (szew ściany zewnętrznej)
+rowek_spod   = false; // rowek na spodzie (v2.3); od v2.4 szew siedzi w ostrej dolnej krawędzi
+rowek_x_spod = 25;    // pozycja rowka na spodzie, gdy rowek_spod = true
 rowek_x_dno  = -25;   // rowek w dnie komory (szew ścian komory), przesunięty, żeby dno nie zrobiło się cienkie
 
 // --- listwa z przodu płyty: ogranicznik auta + szczelina na tabliczkę ---
@@ -71,14 +73,25 @@ $fn = 48;
 // ---------------- bryła zewnętrzna: kadłub z kul (przód) i walców (tył) ----------------
 // Z przodu kule R2 -> zaokrąglone krawędzie. Tył leży na stole, więc tam płaskie walce:
 // tylna ściana jest płaska, a jej obwód nie ma zaokrąglenia, które by wisiało nad stołem.
+// obrys spodu w rzucie z góry: zaokrąglone pionowe narożniki z przodu, z tyłu równo (faza przy stole)
+module obrys_spodu(i) {
+    r = r_kraw;
+    hull() {
+        for (sx = [-1, 1]) translate([sx*(SZ/2 - r), r]) circle(r - i);
+        translate([-(SZ/2 - i), GL - faza_stol + faza_dol - i - 0.01]) square([SZ - 2*i, 0.01]);
+    }
+}
+
 module bryla() {
     r = r_kraw;
     hull() {
+        // ostre dolne krawędzie (z mikrofazą faza_dol): dwa cienkie plastry spodu
+        linear_extrude(0.01) obrys_spodu(faza_dol);
+        translate([0, 0, faza_dol]) linear_extrude(0.01) obrys_spodu(0);
         for (sx = [-1, 1]) {
             x = sx*(SZ/2 - r);
-            translate([x, r, r])           sphere(r);
             translate([x, r, HP - r])      sphere(r);
-            for (z = [r, HT - r]) translate([x, GL - r, z]) rotate([-90,0,0]) {
+            for (z = [HT - r]) translate([x, GL - r, z]) rotate([-90,0,0]) {
                 cylinder(r=r, h=r - faza_stol);
                 translate([0, 0, r - faza_stol - 0.001]) cylinder(r1=r, r2=r - faza_stol, h=faza_stol + 0.001);
             }
@@ -129,7 +142,7 @@ module listwa_pelna() {
 // rowki V wzdłuż głębokości: na spodzie (od zewnątrz) i w dnie komory (od środka)
 module rowki() {
     g = rowek_g;
-    translate([rowek_x_spod, GL + 1, 0]) rotate([90, 0, 0]) linear_extrude(GL + 2)
+    if (rowek_spod) translate([rowek_x_spod, GL + 1, 0]) rotate([90, 0, 0]) linear_extrude(GL + 2)
         polygon([[-g - 1, -1], [g + 1, -1], [g, 0], [0, g], [-g, 0]]);
     translate([rowek_x_dno, wn_gl, 0]) rotate([90, 0, 0]) linear_extrude(wn_gl + 1)
         polygon([[-g, sc_dno + 1], [-g, sc_dno], [0, sc_dno - g], [g, sc_dno], [g, sc_dno + 1]]);
@@ -189,5 +202,6 @@ echo(str("POD SZCZELINA: ", pod_szczel, " mm"));
 assert(pod_szczel >= 1.0, "szczelina przebija pochyloną płytę - zmniejsz szczel_gl albo podnieś listwę");
 // kontrola: rowki nie mogą za bardzo osłabić dna ani na siebie trafić
 assert(sc_dno - rowek_g >= 0.8, "rowek na szew za głęboki - dno zostaje cieńsze niż 0,8 mm");
-assert(abs(rowek_x_spod - rowek_x_dno) >= 4*rowek_g + 2, "rowki na spodzie i w dnie są nad sobą - rozsuń je");
+assert(!rowek_spod || abs(rowek_x_spod - rowek_x_dno) >= 4*rowek_g + 2, "rowki na spodzie i w dnie są nad sobą - rozsuń je");
+assert(faza_dol < sc_dno && faza_dol < sc_bok, "mikrofaza dolnych krawędzi większa niż ścianka");
 assert(abs(rowek_x_spod) < wn_szer/2 - 3 && abs(rowek_x_dno) < wn_szer/2 - 3, "rowek za blisko boku");
