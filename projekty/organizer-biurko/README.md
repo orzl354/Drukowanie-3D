@@ -26,6 +26,12 @@ Czarny PLA (filament 4). Żeby pasował odcieniem do podkładki z PETG, drukuj o
 
 Plik: `stl/PROJEKT-BAMBU-organizer.3mf`. Eksport po zmianie wymiarów: `python3 cad/eksport.py`.
 
+## Wariant: tacka tylko na 2 telefony
+![tacka](zdjecia/tacka-2-telefony.png)
+
+166 × 164 × 2,4 mm, dwa gniazda 80 × 160 mm, te same ścianki 2 mm. Ok. 36 g. Mieści się na stole z zapasem, więc nie wymaga specjalnego ułożenia.
+Plik: `stl/PROJEKT-BAMBU-tacka-2-telefony.3mf`.
+
 ## Status
 `szkic`: zaprojektowany, czeka na wydruk.
 

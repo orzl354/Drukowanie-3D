@@ -2,7 +2,7 @@
 // Jeden kawałek 223 x 255 x 2,4 mm (stół A1: 256 x 256). Druk: spodem na stole, bez podpór, BEZ brimu.
 // Układ ze zdjęcia Tomka: zegarek po lewej na całej długości, telefony pionowo na dole, AirPodsy nad nimi.
 
-czesc = "druk";             // druk (obrócony, długi bok wzdłuż X) | uzycie
+czesc = "druk";             // druk (obrócony, długi bok wzdłuż X) | uzycie | telefony (tacka tylko na 2 telefony)
 
 // --- gniazda [szerokość, wysokość]: wymiary od Tomka, zaokrąglone w górę, więc bez dodatkowego luzu ---
 telefon = [80, 160];
@@ -34,16 +34,21 @@ assert(scianka - 2*faza >= 0.8, "ścianka po fazach za cienka");
 
 module pr(w, r) translate([r, r]) offset(r) square([w[0] - 2*r, w[1] - 2*r]);
 module plaster(z, w, r, o) translate([0, 0, z]) linear_extrude(0.001) offset(delta = o) pr(w, r);
-module plyta() hull() {
-    plaster(0, [S, dlugosc], r_zew, -faza);  plaster(faza, [S, dlugosc], r_zew, 0);
-    plaster(wysokosc - faza, [S, dlugosc], r_zew, 0);  plaster(wysokosc - 0.001, [S, dlugosc], r_zew, -faza);
+module plyta(w) hull() {
+    plaster(0, w, r_zew, -faza);  plaster(faza, w, r_zew, 0);
+    plaster(wysokosc - faza, w, r_zew, 0);  plaster(wysokosc - 0.001, w, r_zew, -faza);
 }
 module gniazdo(p, w, r) translate([p[0], p[1], 0]) {
     translate([0, 0, dno]) linear_extrude(wysokosc) pr(w, r);
     hull() { plaster(wysokosc - faza, w, r, 0); plaster(wysokosc + 0.01, w, r, faza); }
 }
-module organizer() difference() { plyta(); for (g = gniazda) gniazdo(g[0], g[1], g[2]); }
+module tacka(w, lista) difference() { plyta(w); for (g = lista) gniazdo(g[0], g[1], g[2]); }
+module organizer() tacka([S, dlugosc], gniazda);
+// sam wycinek z telefonami: te same gniazda, ścianki 2 mm dookoła
+module telefony() tacka([3*scianka + 2*telefon[0], 2*scianka + telefon[1]],
+    [for (i = [0, 1]) [[scianka + i*(telefon[0] + scianka), scianka], telefon, r_tel]]);
 
 if (czesc == "druk") rotate(-90) organizer();
 else if (czesc == "uzycie") organizer();
+else if (czesc == "telefony") telefony();
 echo(str("ORGANIZER ", S, " x ", dlugosc, " x ", wysokosc, ", gniazdo zegarka ", gz, ", strefa AirPods ", h_gora));

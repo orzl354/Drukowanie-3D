@@ -15,13 +15,22 @@ import bambu_projekt as bambu  # noqa: E402
 bambu.CAD, bambu.STL = CAD, STL
 Y_START = 5  # mm od przodu stołu: przy Y od -0,5 do 1 drukarka kładzie linię testową
 
-stl, wyj = STL / "organizer.stl", STL / "PROJEKT-BAMBU-organizer.3mf"
-r = subprocess.run(["xvfb-run", "-a", "openscad", "-o", str(stl), str(CAD / "organizer.scad")], capture_output=True, text=True)
-log = r.stdout + r.stderr  # xvfb-run przekierowuje błędy OpenSCAD na stdout
-if r.returncode or "ERROR" in log or "WARNING" in log:
-    raise SystemExit(log)
-# bez brimu: przy 255 mm wyszedłby poza stół; 4 = czarny PLA
-bambu.zbuduj(stl, "organizer", wyj, {"seam_position": "aligned", "outer_wall_speed": ["100"], "brim_type": "no_brim"}, filament=4)
+
+
+def eksport(czesc, nazwa):
+    stl, wyj = STL / f"{nazwa}.stl", STL / f"PROJEKT-BAMBU-{nazwa}.3mf"
+    r = subprocess.run(["xvfb-run", "-a", "openscad", "-o", str(stl), "-D", f'czesc="{czesc}"', str(CAD / "organizer.scad")],
+                       capture_output=True, text=True)
+    log = r.stdout + r.stderr  # xvfb-run przekierowuje błędy OpenSCAD na stdout
+    if r.returncode or "ERROR" in log or "WARNING" in log:
+        raise SystemExit(log)
+    # bez brimu: przy 255 mm wyszedłby poza stół, a krawędzie zostają czyste; 4 = czarny PLA
+    bambu.zbuduj(stl, nazwa, wyj, {"seam_position": "aligned", "outer_wall_speed": ["100"], "brim_type": "no_brim"}, filament=4)
+    return wyj
+
+
+eksport("telefony", "tacka-2-telefony")
+wyj = eksport("druk", "organizer")
 
 # zbuduj() kładzie model na środku stołu, tu przesuwamy go w Y
 with zipfile.ZipFile(wyj) as z:
