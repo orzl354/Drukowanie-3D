@@ -3,33 +3,32 @@
 ![render](zdjecia/render.png)
 
 ## Cel
-Jedno miejsce na iPhone'a 17, dwie pary AirPods Pro (2 i 3) i zegarek. Styl jak `podkladka-szklanka`: czarny, płaski, z niską obramówką.
+Jedno miejsce na zegarek, dwa telefony i dwie pary AirPods Pro. Styl jak `podkladka-szklanka`: czarny, płaski, z niską obramówką.
 
-- całość 144 × 293 × 2,4 mm (dno 1,0 mm + obramówka 1,4 mm),
-- gniazda = podany wymiar + 0,5 mm luzu na stronę: telefon 81 × 161, AirPods 2× 71 × 61, zegarek 56 × 261,
-- dwie połówki, bo zegarek (260 mm) jest dłuższy niż stół A1 (256 mm). Cięcie idzie przez środek gniazda telefonu i zegarka, więc złącze leży pod nimi. Widać tylko cienką kreskę na obramówkach.
+- całość 223 × 255 × 2,4 mm **w jednym kawałku** (dno 1,0 mm + obramówka 1,4 mm, wszystkie ścianki 2 mm),
+- gniazda: zegarek 55 × 251, telefony 2× 80 × 160, AirPods 2× 70 × 60 mm,
+- układ: zegarek po lewej na całej długości, telefony pionowo na dole, AirPodsy nad nimi.
+
+Rozmiary rzeczy oszacowane ze zdjęcia (skala z iPhone'a 17, dokładność ok. 2–3 mm): zegarek 248 × 47, telefon w etui 158 × 75, telefon bez etui 150 × 71, AirPods w etui 67 × 53. Telefony będą więc miały luz.
 
 ## Materiał
-Czarny PLA (filament 4). Leży na biurku, nic go nie grzeje. Żeby pasował odcieniem do podkładki z PETG, drukuj oba z tego samego filamentu.
+Czarny PLA (filament 4). Żeby pasował odcieniem do podkładki z PETG, drukuj oba z tego samego filamentu.
 
 ## Ustawienia druku
 | | |
 |---|---|
 | Warstwa | 0,20 mm |
 | Wypełnienie | bez znaczenia (same pełne warstwy) |
-| Orientacja na stole | spodem na stole |
+| Orientacja na stole | spodem na stole, długi bok wzdłuż X |
 | Podpory | brak |
-| Uwagi | ściana zewnętrzna 100 mm/s. Masa z modelu: ok. 29 g + 34 g |
+| Brim | **wyłączony**: przy 255 mm wyszedłby poza stół 256 mm |
+| Uwagi | nie przesuwać: od X 0,5 do 255,5 i od Y 5 do 228. Przy Y od −0,5 do 1 drukarka kładzie linię testową dyszy. Masa z modelu: ok. 86 g |
 
-Pliki w `stl/`:
-1. `PROJEKT-BAMBU-0-probka-zlacza.3mf`: **najpierw to** (ok. 1–2 g), sprawdza pasowanie złącza (luz 0,15 mm na stronę),
-2. `PROJEKT-BAMBU-1-polowka-gorna.3mf`,
-3. `PROJEKT-BAMBU-2-polowka-dolna.3mf`.
-
-Złącze za ciasne → `luz_zl = 0.2`, za luźne → `0.1` w `cad/organizer.scad`, potem `python3 cad/eksport.py`.
+Plik: `stl/PROJEKT-BAMBU-organizer.3mf`. Eksport po zmianie wymiarów: `python3 cad/eksport.py`.
 
 ## Status
-`szkic`: zaprojektowany, czeka na wydruk próbki złącza.
+`szkic`: zaprojektowany, czeka na wydruk.
 
 ## Wnioski
-Kontrole w modelu (rozmiar stołu, cięcie z dala od końców gniazd, grubość obramówki) sprawdzone kontrolą pozytywną. Połówki nie kolidują.
+- Pierwsza wersja (144 × 293 mm) była z dwóch połówek na złącze. Po skróceniu do 255 mm wchodzi na stół w całości i złącze jest niepotrzebne.
+- Do sprawdzenia: przyczepność rogów bez brimu (duża, cienka płyta) i luz telefonów.
