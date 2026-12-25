@@ -1,0 +1,3 @@
+# siatki pośrednie, odtwarza je generuj.py
+*.stl
+parametry.json
