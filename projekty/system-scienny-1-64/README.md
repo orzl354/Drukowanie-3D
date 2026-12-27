@@ -1,37 +1,44 @@
-# Modułowy system ścienny na auta 1:64 (w1, testowa)
+# Modułowy system ścienny na auta 1:64 (w2: szyna)
 
-Baza przykręcana do ściany i nasuwane na nią półki. Każdą część da się sprzedać
-osobno. Model: [`cad/system.scad`](cad/system.scad).
+Pozioma szyna na ścianie, a na niej wieszane półki, które można przesuwać w bok.
+Każdą część da się sprzedać osobno. Model: [`cad/system.scad`](cad/system.scad).
 
 ![złożenie](zdjecia/render-zlozenie.png)
 
 ## Cel
 
-Linia do sklepu dla kolekcjonerów aut 1:64: klient kupuje zestaw startowy, a potem
-dokupuje półki i kolejne bazy. Inspiracją był sam pomysł modułowego organizera
-z rolki na Instagramie, konstrukcja i wygląd są własne.
+Linia do sklepu dla kolekcjonerów aut 1:64: zestaw startowy, a potem dokupowane
+półki i kolejne odcinki szyny.
 
-| część | co to | gabaryty [mm] | bryła |
+Pomysł „jedna szyna, dużo różnych elementów” podpatrzony w rolce @theprint_factory
+(tam szyna na przyprawy i narzędzia). Złącze, wymiary i wygląd są własne, plików
+ani nazwy z tamtego projektu nie używamy.
+
+| część | co to | gabaryty na stole [mm] | bryła |
 |---|---|---|---|
-| `baza_2x4` | 4 półki w pionie | 88 × 176 × 6,4 | 48 cm³ |
-| `baza_2x2` | 2 półki w pionie | 88 × 88 × 6,4 | 24 cm³ |
-| `polka` | auto bokiem | 87 × 45 × 16 | 13 cm³ |
-| `polka_przod` | auto przodem do widza | 43 × 90 × 16 | 12 cm³ |
-| `tabliczka` | napis klienta | 87 × 7 × 20 | 6 cm³ |
-| `lacznik` | spina sąsiednie bazy | 10 × 6 × 2,6 | 0,1 cm³ |
+| `szyna_176` | miejsce na 2 półki bokiem albo 4 przodem | 176 × 14 × 5 | 10 cm³ |
+| `szyna_88` | krótki odcinek | 88 × 14 × 5 | 5 cm³ |
+| `lacznik` | spina odcinki szyny | 14 × 7 × 2,2 | 0,2 cm³ |
+| `polka` | auto bokiem | 87 × 27 × 46 | 19 cm³ |
+| `polka_przod` | auto przodem do widza | 43 × 27 × 91 | 14 cm³ |
+| `tabliczka` | napis klienta | 87 × 27 × 8 | 9 cm³ |
 
 ## Jak to się trzyma
 
-![montaż](zdjecia/render-montaz.png)
+![przekrój](zdjecia/render-przekroj.png)
 
-Półka ma z tyłu klin (jaskółczy ogon). Wkładasz go w szersze okno i opuszczasz
-o ok. 13 mm w prowadnicę. Kształt klina blokuje wyrwanie na wprost, a ciężar auta
-dociska półkę w dół, więc zatrzask nie jest potrzebny. Każdą półkę zdejmiesz osobno,
-bez ruszania tej wyżej.
+Górna krawędź szyny jest od tyłu ścięta pod 45°. Hak w plecach półki wchodzi w ten
+skos i dociska półkę do ściany tym mocniej, im jest cięższa. Zakładanie: przyłóż
+półkę wyżej i opuść. Zdejmowanie: unieś o ok. 5 mm i pociągnij do siebie. Nie trzeba
+zsuwać sąsiednich półek.
 
-**Standard złącza v1.** Siatka 44 mm i wymiary klina są w osobnej sekcji na górze
-kodu. Po pierwszej sprzedaży ich nie ruszamy, bo nowe półki przestałyby pasować
-do baz, które klienci mają już na ścianie. Luz koryguje się tylko w bazie.
+**Standard złącza v2.** Przekrój szyny jest w osobnej sekcji na górze kodu.
+Po pierwszej sprzedaży go nie ruszamy, bo nowe półki przestałyby pasować do szyn,
+które klienci mają już na ścianie.
+
+Poprzednia wersja (kratka z klinami) leży w [`cad/archiwum/w1-kratka.scad`](cad/archiwum/w1-kratka.scad).
+Szyna wygrała, bo odstępy w pionie i w poziomie ustawia sobie klient, a część
+na ścianie jest mała i tania w druku.
 
 ## Materiał
 
@@ -47,32 +54,32 @@ PLA / PLA Matte: lekkie obciążenie, wnętrze mieszkania. Każda część w jed
 | Wypełnienie | 15 % |
 | Ścianki (perymetry) | 3 |
 | Podpory | żadne |
-| Orientacja | STL-e są już ustawione: baza plecami do stołu, półki dnem do stołu |
+| Orientacja | STL-e są już ustawione: wszystko plecami (stroną od ściany) do stołu |
 
-Baza leży plecami na stole, bo ścianki prowadnicy pochylają się wtedy tylko o 35°
-od pionu. Półka stoi tak jak w użyciu, bo klin rośnie wtedy prosto w górę i wychodzi
-najdokładniej.
+Półka drukuje się na plecach, więc nad kanałem na szynę powstaje **mostek ok. 19 mm**.
+A1 powinna go zrobić bez podpór, a powierzchnia i tak chowa się za półką, ale to pierwsza
+rzecz do obejrzenia na próbce: jeśli mostek zwiśnie, będzie tarł o szynę.
 
 ## Kolejność
 
-1. Wydrukuj `probka` (kawałek bazy i kawałek półki).
-   Klin ma wchodzić bez siły i nie latać. Za ciasno: `luz_wsuw` +0,05, za luźno: −0,05.
+1. Wydrukuj `probka`: 44 mm szyny i kawałek półki. Półka ma wejść bez siły i dać się
+   przesuwać. Za ciasno: `luz_wsuw` +0,05, za luźno: −0,05.
 2. Zmierz największe auto. Założenie: do 80 × 35 × 28 mm (`auto_*`), kod przerwie
-   kompilację, jeśli coś się nie zmieści.
-3. Baza 2×2 i dwie półki, dopiero potem reszta.
+   kompilację, jeśli się nie zmieści.
+3. Jedna `szyna_176` i dwie półki, dopiero potem reszta.
 
-Baza ma dwa otwory pod wkręty 4 mm z łbem stożkowym (kołki dobrać do ściany).
+Szyny wieszaj minimum 36 mm jedna nad drugą, wygodniej 45–50 mm. Otwory są pod wkręt
+4 mm z łbem stożkowym, co 44 mm. Kołki dobrać do ściany.
 
 ## Status
 
 `szkic`: zaprojektowane, nie wydrukowane.
 
-Sprawdzone na modelu: części to zamknięte bryły, półki i tabliczka wchodzą oknem
-i opadają na miejsce bez kolizji (test w 4 położeniach), po opuszczeniu klin blokuje
-wyjęcie na wprost. Baza i półki nie mają zwisów powyżej 46°, w tabliczce są tylko
-krótkie mostki w wygrawerowanych literach.
+Sprawdzone na modelu: części to zamknięte bryły, półki i tabliczka zakładają się
+i siedzą na szynie bez kolizji, a po opuszczeniu hak blokuje pociągnięcie do siebie.
 
-Niesprawdzone: luz 0,20 mm, luz łącznika 0,12 mm i nośność na prawdziwej ścianie.
+Niesprawdzone: luz 0,20 mm, jakość mostka, nośność na prawdziwej ścianie i to,
+czy lekkie auto nie da się zrzucić razem z półką przypadkowym uderzeniem od dołu.
 
 ## Wnioski
 

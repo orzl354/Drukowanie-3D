@@ -15,19 +15,23 @@ Format wpisu:
 
 ---
 
-## 2026-12-27 — system ścienny 1:64: złącze, które ma przetrwać lata
+## 2026-12-27 — system ścienny 1:64: od kratki do szyny
 
-**Co robiłem:** pierwsza wersja modułowego systemu na ścianę: baza + nasuwane półki
-(`projekty/system-scienny-1-64/`).
+**Co robiłem:** modułowy system na ścianę (`projekty/system-scienny-1-64/`).
+Najpierw kratka z klinami (w1), po obejrzeniu rolki z szyną na przyprawy
+przeróbka na poziomą szynę i zawieszane półki (w2).
 
 **Czego się nauczyłem:**
 
-1. **Okno + prowadnica zamiast długiej szyny.** Klin wchodzi w szersze okno i opada
-   13 mm, więc każdą półkę zdejmuje się osobno, a trzyma ją grawitacja.
-2. **W systemie modułowym złącze to standard.** Wymiary klina i siatkę zamrażam,
-   a luz koryguję tylko po jednej stronie (w bazie).
+1. **Skos 45° jako zawieszka (french cleat).** Hak półki wchodzi za ściętą krawędź
+   szyny, więc ciężar sam dociska półkę do ściany. Zatrzask niepotrzebny.
+2. **Hak musi być u góry.** Auto przechyla półkę do przodu, więc górę trzeba trzymać,
+   a dół sam opiera się o ścianę. Hak na dole by się wypiął.
+3. **W systemie modułowym złącze to standard.** Przekrój szyny zamrażam przed
+   pierwszą sprzedażą.
 
-**Co nie wyszło / do sprawdzenia:** nic nie wydrukowane, luz 0,20 mm to założenie.
+**Co nie wyszło / do sprawdzenia:** nic nie wydrukowane. Luz 0,20 mm i mostek 19 mm
+w plecach półki to założenia.
 
 **Następny krok:** wydrukować `probka` i ustalić luz.
 
