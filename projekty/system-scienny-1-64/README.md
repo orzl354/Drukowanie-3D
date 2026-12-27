@@ -71,6 +71,13 @@ rzecz do obejrzenia na próbce: jeśli mostek zwiśnie, będzie tarł o szynę.
 Szyny wieszaj minimum 36 mm jedna nad drugą, wygodniej 45–50 mm. Otwory są pod wkręt
 4 mm z łbem stożkowym, co 44 mm. Kołki dobrać do ściany.
 
+## Animacja
+
+W `animacja/` jest filmik z montażu (pion 720×1280, 14,5 s, wersja z napisami i bez), scena
+`animacja.blend` (Blender 5.2) i skrypt `animacja.py`, który buduje ją z plików z `stl/`.
+Po zmianie wymiarów: wyeksportuj STL-e i odpal skrypt jeszcze raz (komendy są na górze pliku).
+To render modelu, a nie test wydruku: pasowanie sprawdza dopiero `probka.stl`.
+
 ## Status
 
 `szkic`: zaprojektowane, nie wydrukowane.
