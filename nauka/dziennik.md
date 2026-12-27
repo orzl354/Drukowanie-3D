@@ -15,6 +15,24 @@ Format wpisu:
 
 ---
 
+## 2026-12-27 — system ścienny 1:64: złącze, które ma przetrwać lata
+
+**Co robiłem:** pierwsza wersja modułowego systemu na ścianę: baza + nasuwane półki
+(`projekty/system-scienny-1-64/`).
+
+**Czego się nauczyłem:**
+
+1. **Okno + prowadnica zamiast długiej szyny.** Klin wchodzi w szersze okno i opada
+   13 mm, więc każdą półkę zdejmuje się osobno, a trzyma ją grawitacja.
+2. **W systemie modułowym złącze to standard.** Wymiary klina i siatkę zamrażam,
+   a luz koryguję tylko po jednej stronie (w bazie).
+
+**Co nie wyszło / do sprawdzenia:** nic nie wydrukowane, luz 0,20 mm to założenie.
+
+**Następny krok:** wydrukować `probka` i ustalić luz.
+
+---
+
 ## 2026-11-15 — garaż 1:64: części jednokolorowe łączone bez kleju
 
 **Co robiłem:** po analizie, co warto drukować na Vinted, powstał testowy projekt
